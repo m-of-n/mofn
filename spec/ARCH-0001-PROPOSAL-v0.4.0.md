@@ -6,11 +6,11 @@ short_title: "ARCH-0001 v0.4.0 proposal (groups)"
 description: "Proposal for the next MINOR version of ARCH-0001. It gives the Group principal (§4.1, §5.5) a form: a group is a key, a steward enrolls members, each member accepts, and a trust or anchor can trust m of a group's members. It answers the five SPEC-0004 §6.4 gaps that DL-0042 flagged. proposed.2 records the first review round (2026-11-26): a group is a field of the threshold form, not a target type, and the group content key is deferred. Open for review; nothing accepted."
 type: proposal
 category: security
-status: proposed
-version: "0.4.0-proposed.2"
+status: superseded
+version: "0.4.0-proposed.3"
 version_policy: "target is a MINOR bump of ARCH-0001 (additive requirements); this proposal's own revisions are tracked in §11."
 date: "2026-11-17"
-updated: "2026-11-26"
+updated: "2026-11-29"
 authors:
   - role: proposer
     id: conversation-claude-opus-5-5
@@ -20,7 +20,7 @@ needs_review: true
 reviewed: false
 iteration_of: ARCH-0001
 supersedes: []
-superseded_by: null
+superseded_by: ARCH-0001 v0.4.0
 canonical_path: spec/ARCH-0001-PROPOSAL-v0.4.0.md
 target: spec/ARCH-0001-authorization-attestation.md
 tags:
@@ -56,6 +56,13 @@ agent_notes: >
 ---
 
 # Proposed ARCH-0001 v0.4.0: groups
+
+> **Superseded 2026-11-29 by `ARCH-0001` v0.4.0**, which folds this proposal in
+> with one change of words: a **group** here is a **community** there, because
+> "group" already had other senses (`GLOSSARY-0001` 0.4.0). The decisions are
+> in `ADR-0009` (proposed) and the SPEC text in `SPEC-0002` 0.12.0, `SPEC-0003`
+> 0.4.0 and `SPEC-0004` 0.8.0. This file is kept as the review record; do not
+> edit it further.
 
 A proposal against `ARCH-0001` v0.3.4 (first drafted against v0.3.2), offered under its §9.4: *"propose a diff
 against this file."* Every change is additive, so the target is **v0.4.0**
@@ -192,8 +199,10 @@ issue and is not proposed here.
 ### 4.2 Statements: no new kind
 
 Everything below is an existing statement kind (`SPEC-0002` §8). Membership is
-an **attested value**, as a name is an attested string (`ARCH-0002` P6,
-`ADR-0008`).
+an **attested value**: a value with a range, so a steward's appointment can be
+scoped to one group. *(proposed.3: proposed.2 also cited `ARCH-0002` P6 here,
+which `ADR-0002` §10.4 forbids citing as accepted since #195; the citation is
+dropped, and the argument never rested on it.)*
 
 - **Base kind `member`** (`SPEC-0003` §6.5, proposed). The value of a type of
   base kind `member` is a `kid`: *the target is a member of that key's group*.
@@ -464,3 +473,7 @@ produce byte-identical `mofn check --format json` output and the same app rows.
   (§4.4), N-15 added. No order between enrollment and acceptance (§4.2).
   Part B deferred to its own issue with R-O-09, K-1 and K-2 (§7). Rebased
   onto `ARCH-0001` v0.3.4; dependency on mofn#195 recorded (§10).
+- **proposed.3** (2026-11-29): accepted (2026-11-26) and folded into
+  `ARCH-0001` v0.4.0 after mofn#195 merged; `status: superseded`. "Group"
+  renamed "community" in the fold. The `ARCH-0002` P6 citation in §4.2 dropped.
+  `ADR-0009` written as `proposed`, under `DL-0057` §9 step 0.

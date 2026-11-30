@@ -7,10 +7,10 @@ description: "Precise senses for the project's overloaded vocabulary. Written be
 type: reference
 category: process
 status: draft
-version: "0.3.1"
+version: "0.4.0"
 version_policy: "semver; MINOR = terms added"
 date: "2026-09-22"
-updated: "2026-11-25"
+updated: "2026-11-29"
 needs_review: true
 reviewed: false
 canonical_path: project/GLOSSARY-0001.md
@@ -48,6 +48,20 @@ is visible rather than repeated.
 ---
 
 ## Collisions — currently live
+
+### `group` — resolved 2026-11-29 by writing *community* for the enrolled sense ✅
+
+Passes the test. `ARCH-0001` 0.4.0 gives the `Group` principal a form in the
+same §4.1 table that `SPEC-0004` §5.3.3's name group feeds, and `DL-0057` §5
+counted four live senses. The decision maker chose *community* for the new one
+(mofn#181, `DL-0053`).
+
+| sense | where | is now written |
+|---|---|---|
+| **community**: a key whose members are derived from a steward's enrollment and each member's own acceptance | `ARCH-0001` 0.4.0 §4.1, R-M-13…R-M-16; `SPEC-0004` §5.4; `ADR-0009` (proposed) | **community** (the `Group` principal's form) |
+| **name group**: two bindings of one label, so a name denotes both keys (SDSI, RFC 2693 §6) | `SPEC-0004` §5.3.3, `ADR-0008` | **group**, only as "a name's group" |
+| **panel**: a set of keys that may speak on a topic | `GLOSSARY` below, `SPEC-0005` §4 | **panel** |
+| **`Group` principal** | `ARCH-0001` §4.1 since v0.1.0 | **`Group`**, the model type; its KSA form is a community |
 
 ### `persona` — resolved 2026-10-14 by writing *archetype* for the template sense ✅
 

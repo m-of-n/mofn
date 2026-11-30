@@ -1,0 +1,12 @@
+kind: key-publish
+suite: ksa-ed25519-sha256
+says: '0xfeb0f274e5e1ed8c87747c15be7bc32fbd314c51ac1a5ea03de874f6ce20f6e4'
+this: {key: '0xfeb0f274e5e1ed8c87747c15be7bc32fbd314c51ac1a5ea03de874f6ce20f6e4'}
+valid:
+  not before: "2026-11-30T03:04:23Z"
+  issued: "2026-11-30T03:04:23Z"
+body:
+  key: {alg: ed25519, pub: '0x099611f47820a0ba79a34b26f1e6d0e018bcd8a80f7ce3f813974ce214fa8170'}
+signed:
+  value: '0xdfba5423ef7c94b9c09210e496e18e5f82d6cd84ca4e3ae2d8ad8fbac020f7d394ae469fd83c04775ea7b597f0e01013d6067a07424cd8c45ec3088a52705d07'
+  pub: '0x099611f47820a0ba79a34b26f1e6d0e018bcd8a80f7ce3f813974ce214fa8170'

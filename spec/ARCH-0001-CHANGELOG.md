@@ -5,15 +5,41 @@ title: "ARCH-0001 changelog"
 type: changelog
 parent: ARCH-0001
 status: active
-version: "0.3.5"
+version: "0.4.0"
 date: "2026-09-15"
-updated: "2026-11-25"
+updated: "2026-11-29"
 canonical_path: spec/ARCH-0001-CHANGELOG.md
 ---
 
 # ARCH-0001 changelog
 
 Format: newest first. Versions match the architecture document.
+
+## 0.4.0 — 2026-11-29
+
+MINOR. Additive requirements. Folds in `ARCH-0001-PROPOSAL-v0.4.0`
+(proposed.2, accepted by `ndewedo-newbury` on 2026-11-26; `DL-0053`), which is
+now superseded. W-9, mofn#181.
+
+- **`Group` gets a form: the community** (§4.1). A community is a key. A
+  steward enrolls members, each member accepts, and membership needs both.
+  The proposal's word "group" became "community" on the decision maker's
+  instruction (2026-11-29), because "group" already means a label bound twice
+  (`SPEC-0004` §5.3.3) and a panel.
+- §4.1: the `Threshold` row admits a community, and a new `Group` row is added.
+- §5.1 gains R-M-13 to R-M-16. §5.3 gains R-O-07 and R-O-08. The proposal's
+  R-O-09 (re-keying a content key) moved to mofn#197 with Part B.
+- §5.5: the `Group` row is closed by `SPEC-0002` 0.12.0, `SPEC-0003` 0.4.0
+  and `SPEC-0004` 0.8.0.
+- §7 `DEC-002`: the owed `trusts: [A, A]` rule is specified. Its vector, N-14,
+  comes with the engine.
+- **`ADR-0009` is `proposed`, not accepted.** The decision maker chose to
+  respect `DL-0057` §9 step 0 (no ADR accepted except by the sponsor in
+  writing). The registry entries it names (base kind 13, reason code
+  `not-a-member`) are provisional until it is accepted.
+- The proposal's citation of `ARCH-0002` P6 as precedent is dropped, as
+  `ADR-0002` §10.4 requires. The base kind's case is its range.
+- No `DEC-*` moves.
 
 ## 0.3.5 — 2026-11-25
 

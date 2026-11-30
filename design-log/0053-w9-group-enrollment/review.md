@@ -2,7 +2,7 @@
 schema: "design-log/v1"
 id: DL-0053
 part: review
-date: "2026-11-26"
+date: "2026-11-29"
 ---
 
 # DL-0053 — review
@@ -136,5 +136,9 @@ not moved to the next milestone.
   T-095.
 - Part B is mofn#197 (group content key, R-O-09, K-1, K-2, the suite key
   exchange), created 2026-11-26 with the human's approval of its text.
-- After #195 merges: `ADR-0009` (on this instruction), the fold, the SPEC
-  changes and vectors. Recheck §4.2's P6 citation against #195's outcome.
+- **The sponsor's written acceptance of `ADR-0009`.** Until then, field key 5,
+  base kind 13 and `not-a-member` are provisional.
+- **T-095:** the engine, then the vectors G-1…G-9, N-14 and N-15, then the W-9
+  app.
+- A second reader for `SPEC-0004` §5.4 and §6.4. Declined at acceptance, but
+  it is still the rule the engine depends on most.
