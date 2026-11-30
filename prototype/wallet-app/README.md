@@ -45,9 +45,10 @@ Apple Silicon (arm64) only. macOS 13 or later.
 | Trust | the roots you trust; trust a key about one kind of claim | `mofn root add / list` |
 | Communities | the contexts (SPEC-0004 §4.1) the active persona relies in — this app calls them communities — their anchors, and the members derived from them | `mofn root list --as` |
 | Sign | sign one statement about one file, as your identity | `mofn make` |
+| Delegate | pass on part of what the active persona may say to another key, for a number of days, and list the delegations it gave and received. A delegation counts only if a root you trust lets you delegate; Verify decides. Its expiry is how it ends | `mofn delegate` |
 | Verify | the verdict: authorization, the five other checks, the subject, the signer, standing — computed **as the active persona** | `mofn check --as … --format json` |
 | Show | decode a statement or vocabulary; hash any file | `mofn show`, `mofn hash` |
-| Learn | the six pages `mofn run` ships | — |
+| Learn | the six pages `mofn run` ships, then *Delegation* (`mofn_app/learn/`), which only this app has | — |
 
 The first wallet is `~/Projects/wallet/mofn` (or `$MOFN_WALLET`). The wallet
 menu at the foot of the sidebar opens or creates others. The sidebar folds to

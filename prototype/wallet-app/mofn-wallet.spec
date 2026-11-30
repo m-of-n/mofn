@@ -11,6 +11,7 @@
 # ../wallet, placed at the bundle root, where their own __file__ arithmetic
 # looks (as in ../wallet/mofn.spec):
 #   screens/learn.py -> README.md and screens/learn/*.md (the Learn page)
+#   mofn_app/core.py -> mofn_app/learn/*.md (Learn pages only the app has, #198)
 #   mofn_app/core.py -> fixtures/ (the example vocabulary, DV-1; the self-test)
 # `screens/app.py` (Textual) is not bundled: the app never imports it.
 import re
@@ -26,6 +27,7 @@ datas = [
     (str(WALLET / "screens" / "learn"), "screens/learn"),
     (str(WALLET / "fixtures"), "fixtures"),
     ("README.md", "wallet-app"),
+    ("mofn_app/learn", "mofn_app/learn"),
 ]
 hiddenimports = collect_submodules("engine") + [
     "cli", "screens", "screens.runner", "screens.data", "screens.learn", "_cffi_backend",

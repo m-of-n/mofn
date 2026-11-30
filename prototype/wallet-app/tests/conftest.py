@@ -23,11 +23,12 @@ PASS = b"app test passphrase, not a secret"
 STATEMENTS = [str(FIXTURES / "tv-4-attestation.stmt"), str(FIXTURES / "tv-3-define.stmt")]
 
 
-def mofn(*args) -> subprocess.CompletedProcess:
-    """The CLI in its own process: the reference the app must match."""
+def mofn(*args, input: str | None = None) -> subprocess.CompletedProcess:
+    """The CLI in its own process: the reference the app must match.
+    `input` is stdin, for `--passphrase-stdin`."""
     return subprocess.run(
         [sys.executable, str(core.WALLET_SOURCE / "mofn"), *map(str, args)],
-        capture_output=True, text=True, encoding="utf-8",
+        capture_output=True, text=True, encoding="utf-8", input=input,
     )
 
 

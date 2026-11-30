@@ -38,7 +38,7 @@ def texts(widget) -> str:
 
 def test_every_page_opens(win):
     for name in ["Overview", "Personas", "Keys", "Trust", "Communities",
-                 "Sign", "Verify", "Show", "Learn"]:
+                 "Sign", "Delegate", "Verify", "Show", "Learn"]:
         win.go(name)
         assert win.stack.currentWidget() is win.pages[name]
         assert win.title.text() == name
@@ -191,7 +191,7 @@ def test_show_decodes_a_statement(win):
 def test_learn_has_the_tui_pages(win):
     win.go("Learn")
     l = win.pages["Learn"]
-    assert l.list.count() == len(core.learn_pages()) == 6
+    assert l.list.count() == len(core.learn_pages()) == 7  # the TUI's six, then Delegation (#198)
     l.list.setCurrentRow(3)
     assert "Sign" in l.doc.toPlainText()
 
