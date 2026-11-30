@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from . import core, theme
 from .pages.communities import Communities
+from .pages.delegate import Delegate
 from .pages.keys import Keys
 from .pages.learn import Learn
 from .pages.overview import Overview
@@ -49,7 +50,13 @@ PAGES = [
         ("Trust", "trust", Trust),
         ("Communities", "communities", Communities),
     ]),
-    ("ACT", [("Sign", "sign", Sign), ("Verify", "verify", Verify), ("Show", "show", Show), ("Learn", "learn", Learn)]),
+    ("ACT", [
+        ("Sign", "sign", Sign),
+        ("Delegate", "delegate", Delegate),
+        ("Verify", "verify", Verify),
+        ("Show", "show", Show),
+        ("Learn", "learn", Learn),
+    ]),
 ]
 RECENT = 6
 

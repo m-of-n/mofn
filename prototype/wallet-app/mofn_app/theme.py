@@ -111,6 +111,7 @@ PATHS = {
     # Three nodes joined: a derived network, which is what a community is here.
     "communities": '<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/>'
                    '<circle cx="19" cy="18" r="2.4"/><path d="M10.5 7.1 6.6 15.6M13.5 7.1l3.9 8.5M7.4 18h9.2"/>',
+    "delegate": '<circle cx="5" cy="12" r="2.5"/><path d="M8 12h11"/><path d="M15 7l5 5-5 5"/>',
     "person": '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
     "sidebar": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',

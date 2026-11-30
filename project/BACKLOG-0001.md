@@ -7,7 +7,7 @@ description: "Task backlog. Each task becomes a GitHub issue; this file is the d
 type: backlog
 category: process
 status: draft
-version: "0.18.0"
+version: "0.19.0"
 date: "2026-09-16"
 updated: "2026-11-29"
 needs_review: true
@@ -222,6 +222,7 @@ before it runs.**
 | W-7 | **Desktop wallet app** — a macOS window a non-engineer can use: `prototype/wallet-app/`, PySide6 + PyInstaller, importing the engine in process (`DECISIONS-0001` item 28 amended 2026-11-16, `DL-0050`). Identity sidebar (+ New identity), Overview, Keys, Trust, Sign, Verify (authorization, checks, subject, signer, standing as a chain or in words; W-5's attributes), Show, Learn; status bar shows the `mofn` command. `.app` zip on the same `wallet-v*` pre-release with `SHA256SUMS`; not notarized (APP-0005 §3). pytest-qt tests; app verdict = CLI verdict for the slice cases. W-8 #180 and W-9 #181 build on it | #179 | D8 | S2 | L | in review |
 | W-8 | **Several personas in one wallet** — the desktop app holds more than one persona, switches between them, and shows what each has received and where it acts. Engine first (wallet 0.11.0): `make/check --subject-key` for a statement whose subject is a **key** (`this = [1, kid]` — already legal under `KIND_TARGETS[4]`, already vectored as TV-13, but `cli.py` had no way in), and `check/root list --as` so a verdict uses **one** owned persona's anchors (SPEC-0001 §6.3, SPEC-0004 §4.1). Then the app: **Personas** (owned and known, controller kind as the claim it is, tags received each with its six-line verdict) and **Communities** — this app's word for a SPEC-0004 **context**, with members *derived* from that persona's anchors, never declared. Verify is computed as the active persona. No `spec/` change; DEC-004/DEC-005 untouched | #180 | D8 | I5 | L | in review |
 | W-9 | **Communities with a steward** (the proposal called them groups; renamed 2026-11-29). A community is a key, an owned persona of whoever founds it. Membership comes from a steward's enrollment plus the member's own acceptance, and a trust or anchor can count *k* of a community's members. **Spec: folded into `ARCH-0001` 0.4.0**, `SPEC-0002` 0.12.0, `SPEC-0003` 0.4.0 and `SPEC-0004` 0.8.0 (`DL-0053`); `ADR-0009` is proposed, for the sponsor to accept in writing. **Next:** the engine (T-095), then the app: create a community, enroll, accept, leave, delegate as the community, and show it in Verify. **Deferred:** the content key, to #197. Builds on W-8's personas | #181 | D8 | I5 | L | spec done; engine next |
+| W-10 | **Delegation in the desktop app** — what #173 was to do for the TUI (closed, not planned), for W-7's app: a **Delegate** page of its own (not a form on Trust; `DL-0058`) that runs `mofn delegate` as the active persona — key, claim, values, depth, days, masked passphrase — and lists the delegations it gave and received, with when each ends; Verify shows the chain or the broken link for slice ④–⑥ with the CLI's verdict; an app-only Learn page, *Delegation*. Single-key delegation only; delegating **as a community** stays in W-9. No engine or `spec/` change | #198 | D8 | I5 | M | in review |
 
 **Overlap to resolve.** W-1 and W-3 restate T-041/T-044/T-045 (reduction,
 statement acceptance, separated verifier output) as application work, and W-2

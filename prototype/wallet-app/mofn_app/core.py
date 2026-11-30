@@ -41,7 +41,7 @@ from engine import ksatime, render, statement  # noqa: E402
 from engine import definition as defs  # noqa: E402
 from engine.codecs import CODECS, DEFAULT  # noqa: E402
 from engine.errors import EncodingError, Rejected, StructureError, WalletError  # noqa: E402
-from engine.schema import KINDS  # noqa: E402
+from engine.schema import KIND, KINDS  # noqa: E402
 from engine.store import CONTROLLERS, WALLET_FILE, Persona, Wallet  # noqa: E402
 from engine.reduce import Threshold  # noqa: E402
 from engine.verifier import verify  # noqa: E402
@@ -54,6 +54,9 @@ EXAMPLE_VOCABULARY = WALLET_SOURCE / "fixtures" / "dv-1.def"
 # The example vocabulary's define statement, by its definer (TV-3): without
 # it a verdict's semantics line says the vocabulary is unattributed.
 EXAMPLE_DEFINE = WALLET_SOURCE / "fixtures" / "tv-3-define.stmt"
+# Learn pages only this app has: a page about a page the TUI lacks would
+# send `mofn run` to a tab it does not have (#198).
+APP_LEARN = Path(__file__).resolve().parent / "learn"
 LINES = ("integrity", "authenticity", "names", "authorization", "acceptance", "semantics")
 ACCEPTORS = data.ACCEPTORS
 __all__ = ["CONTROLLERS", "Session", "Result", "learn_pages", "self_test"]
@@ -137,6 +140,24 @@ class Tag:
     defines: list
     not_before: str
     not_on_or_after: str
+
+
+@dataclass
+class Delegation:
+    """One delegation held here, given or received by a persona (#198): a
+    `trust` statement to one key (SPEC-0002 §8.6). Its validity window is
+    how it ends; there is no revocation list (W-3, mofn#67)."""
+
+    path: str
+    digest: str
+    given: bool
+    by: str
+    to: str
+    about: str
+    further: int
+    not_before: str
+    not_on_or_after: str
+    expired: bool
 
 
 @dataclass
@@ -330,6 +351,30 @@ class Session:
             args += ["-o", out]
         return self.run(*args, passphrase=passphrase)
 
+    def delegate(
+        self,
+        key: str,
+        as_: str,
+        definition: str,
+        type_: str,
+        values: list[str],
+        depth: int,
+        valid_days: int,
+        passphrase: bytes,
+        out: str | None = None,
+    ) -> Result:
+        """`mofn delegate`: let `key` say what `as_` may, until it expires.
+        What `as_` may pass on is the engine's to judge, at check time."""
+        args = ["delegate", key, "--as", as_, "--def", definition, "--type", type_]
+        if values:
+            args += ["--values", ",".join(values)]
+        if depth:
+            args += ["--depth", depth]
+        args += ["--valid-days", valid_days]
+        if out:
+            args += ["-o", out]
+        return self.run(*args, passphrase=passphrase)
+
     def check(
         self,
         statements: list[str],
@@ -463,6 +508,38 @@ class Session:
                 )
         return sorted(out, key=lambda t: t.not_before, reverse=True)
 
+    def delegations(self, persona: str) -> list[Delegation]:
+        """The delegations held in this wallet that `persona` gave or was
+        given: `trust` statements whose speaker or subject key is its
+        identity key. Read only; whether one counts is the verdict's call."""
+        w = self.wallet()
+        p = self.find(persona)
+        if not w or p is None:
+            return []
+        labels, now, out = w.labels(), ksatime.now(), []
+        for path, v in self.held():
+            if v.kind != KIND["trust"] or not v.this or v.this[0] != 1:
+                continue
+            given, received = v.says == p.kid, v.this[1] == p.kid
+            if not (given or received):
+                continue
+            valid = v.statement[5]
+            out.append(
+                Delegation(
+                    path=path,
+                    digest=v.digest.hex(),
+                    given=given,
+                    by=render.key_name(v.says, labels),
+                    to=render.key_name(v.this[1], labels),
+                    about=cli.anchor_line_scope(v.body.get(1, [])),
+                    further=(v.body.get(2) or {}).get(1, 0),
+                    not_before=ksatime.to_text(valid[1]),
+                    not_on_or_after=ksatime.to_text(valid[2]) if 2 in valid else "no end",
+                    expired=2 in valid and valid[2] <= now,
+                )
+            )
+        return sorted(out, key=lambda d: d.not_before, reverse=True)
+
     def community(self, context: str, persona: str | None = None) -> Community:
         w = self.wallet()
         anchors = self.anchors(context, persona)
@@ -579,7 +656,13 @@ def values(d, claim: str) -> list[str]:
 
 
 def learn_pages() -> list:
-    return learn.pages()
+    """The TUI's pages (`screens/learn/*.md`), then this app's own, in the
+    same format and expanded by the same code."""
+    out = learn.pages()
+    for f in sorted(APP_LEARN.glob("*.md")):
+        text, go = learn.expand(f.read_text(encoding="utf-8"))
+        out.append(learn.Page(text.splitlines()[0].removeprefix("# ").strip(), go, text))
+    return out
 
 
 def standing_words(standing: dict, signer: str) -> str:
