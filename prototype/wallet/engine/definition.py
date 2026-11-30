@@ -39,6 +39,7 @@ from .schema import (
 ENUM = 1
 TEXT = 3
 NAME = 12
+MEMBER = 13  # SPEC-0003 §6.5, ADR-0009
 BASE_KINDS = {
     1: "enum",
     2: "integer",
@@ -52,6 +53,7 @@ BASE_KINDS = {
     10: "time",
     11: "email",
     12: "name",
+    13: "member",
 }
 DELEGATIONS = {0: "none", 1: "same", 2: "scoped"}
 LABEL_RE = r"[a-z][a-z0-9-]{0,62}"
@@ -214,7 +216,13 @@ class Definition:
             return isinstance(value, str) and (limit is None or len(value.encode()) <= limit)
         if t[2] == NAME:  # SPEC-0003 §6.4: one label (SPEC-0002 §7.2)
             return isinstance(value, str) and re.fullmatch(LABEL_RE, value) is not None
+        if t[2] == MEMBER:  # SPEC-0003 §6.5: a kid, the community's key
+            return isinstance(value, bytes) and len(value) == 32
         return isinstance(value, str) and value in self._enum(label)
+
+    def is_membership(self, label: str) -> bool:
+        """SPEC-0003 §6.5: a membership type is one of base kind `member`."""
+        return label in self.types and self.types[label][2] == MEMBER
 
     def is_naming(self, label: str) -> bool:
         """SPEC-0003 §6.4: a naming type is one of base kind `name`."""
@@ -233,6 +241,13 @@ class Definition:
         return [v for v in allowed if v in values]
 
     def well_formed_range(self, label: str, rng) -> bool:
+        if self.type(label)[2] == MEMBER:  # §6: distinct kids, sorted (as base kind key)
+            return (
+                isinstance(rng, list)
+                and len(rng) > 0
+                and all(isinstance(v, bytes) and len(v) == 32 for v in rng)
+                and rng == sorted(set(rng))
+            )
         return (
             isinstance(rng, list)
             and len(rng) > 0

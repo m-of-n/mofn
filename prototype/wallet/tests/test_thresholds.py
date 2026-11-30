@@ -104,8 +104,8 @@ def test_without_the_rotation_bob_and_bob2_are_two():
 
 
 def test_a_listed_key_counts_once():
-    """`trusts: [A, A]` passes V8 (SPEC-0002 has no distinctness rule; ARCH-0001
-    §7 condition 5), but §6.4 counts distinct kids, so 2 of it is never met."""
+    """`trusts: [A, A]` is rejected at V8 since SPEC-0002 0.12.0 (N-14). An
+    anchor built by hand still counts distinct kids (§6.4), so 2 of it is never met."""
     a = replace(anchor_from("TV-9"), trusts=Threshold((KID["alice"], KID["alice"]), 2))
     got = evaluate(ask("reproducible", "2026-10-10T12:00:00Z"), [verified("TV-4")], [a], DEFS, {DV1})
     assert not got.yes

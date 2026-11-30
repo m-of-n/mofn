@@ -70,6 +70,13 @@ SEEDS = {
     "carol": hashlib.sha256(b"ksa-test-carol").hexdigest(),
     "bob2":  hashlib.sha256(b"ksa-test-bob2").hexdigest(),
     "dave":  hashlib.sha256(b"ksa-test-dave").hexdigest(),
+    # Communities (SPEC-0004 §5.4; ADR-0009; T-095). Added after every earlier
+    # key, so no earlier vector's bytes move.
+    "commons": hashlib.sha256(b"ksa-test-commons").hexdigest(),
+    "steward": hashlib.sha256(b"ksa-test-steward").hexdigest(),
+    "mallory": hashlib.sha256(b"ksa-test-mallory").hexdigest(),
+    "erin":    hashlib.sha256(b"ksa-test-erin").hexdigest(),
+    "faythe":  hashlib.sha256(b"ksa-test-faythe").hexdigest(),
 }
 K = {n: key(s) for n, s in SEEDS.items()}
 kid = lambda n: K[n][2]
@@ -588,6 +595,112 @@ DELEG_EVALS = [
      "under TV-46, as E-3 under TV-5: TV-16 carries no may-delegate, so the second hop is not followed"),
 ]
 
+# ---------------------------------------------------------------- communities (T-095; DL-0059)
+# SPEC-0004 §5.4 and §6.4; ARCH-0001 R-M-13…R-M-16, R-O-08; ADR-0009. The
+# community is the key `commons`. It appoints `steward` (TV-49). The steward
+# enrolls Alice, Bob and Dave (TV-50…52), and each accepts (TV-53…55).
+# Carol's anchors trust 2 of the community's members. Added after TV-47, so no
+# earlier vector's bytes move.
+DV6 = {
+    1: kid("commons"), 2: "communities", 3: "1",
+    5: [
+        [1, {1: "member", 2: 13,       # base kind 13: member (SPEC-0003 §6.5)
+             3: {"en": "Member of", "es": "Miembro de"},
+             4: {"en": "The community whose key is the value counts the target as a member.",
+                 "es": "La comunidad cuya clave es el valor cuenta al destino como miembro."},
+             8: 2}],
+    ],
+}
+DV6_BYTES = enc(DV6)
+DV6_ID = hashlib.sha256(DV6_BYTES).digest()
+DEFS["DV-6"] = ("definition `communities` v1, definer commons; `member` has base kind 13", DV6_BYTES, DV6_ID)
+mref = {1: DV6_ID, 2: "member"}
+MEM_VALID = {1: t("2026-10-08T00:00:00Z"), 2: t("2026-11-07T00:00:00Z")}  # 30 days (SPEC-0004 §11.9)
+def member_of(signer, who, issued):
+    """`signer` says `who` is a member of commons: an enrollment, or, when
+    signer == who, an acceptance (SPEC-0004 §5.4)."""
+    return statement("attestation", signer, [T_KEY, kid(who)],
+                     {1: [{1: mref, 2: kid("commons")}]}, {**MEM_VALID, 3: t(issued)})
+def community_trust(signer, k, rng, issued, deleg=None):
+    body = {1: [{1: tref("build-provenance"), 3: rng}], 4: k, 5: kid("commons")}
+    if deleg is not None: body[2] = deleg
+    return statement("trust", signer, None, body, {1: t("2026-10-08T00:00:00Z"), 3: t(issued)})
+
+add("TV-48", "commons", statement("define", "commons", [T_DEFINITION, DV6_ID],
+    {1: "communities", 2: "1"},
+    {1: t("2026-10-08T00:00:00Z"), 3: t("2026-10-08T09:00:00Z")}),
+    "define: commons publishes definition DV-6 `communities`, whose `member` type has base kind member")
+add("TV-49", "commons", statement("trust", "commons", [T_KEY, kid("steward")],
+    {1: [{1: mref, 3: [kid("commons")]}]},
+    {**MEM_VALID, 3: t("2026-10-08T09:30:00Z")}),
+    "trust: commons appoints steward, about member in {commons} and nothing else, with no may-delegate (a steward)")
+for i, (who, hh) in enumerate([("alice", "10"), ("bob", "11"), ("dave", "12")]):
+    add(f"TV-{50 + i}", "steward", member_of("steward", who, f"2026-10-08T{hh}:00:00Z"),
+        f"attestation: steward enrolls {who.capitalize()} in commons (member = commons)")
+for i, (who, hh) in enumerate([("alice", "13"), ("bob", "14"), ("dave", "15")]):
+    add(f"TV-{53 + i}", who, member_of(who, who, f"2026-10-08T{hh}:00:00Z"),
+        f"attestation: {who.capitalize()} accepts membership of commons, saying of itself what the steward said")
+add("TV-56", "bob", statement("revoke", "bob", [T_KEY, kid("bob")],
+    {1: V["TV-54"]["digest"]},
+    {1: t("2026-10-09T00:00:00Z"), 3: t("2026-10-08T20:00:00Z")}),
+    "revoke: Bob revokes his acceptance TV-54, effective 2026-10-09; he leaves commons")
+add("TV-57", "steward", member_of("steward", "steward", "2026-10-08T16:00:00Z"),
+    "attestation: steward enrolls itself in commons")
+add("TV-58", "steward", member_of("steward", "steward", "2026-10-08T16:30:00Z"),
+    "attestation: steward accepts its own enrollment; it is a member only by these two, never by stewardship")
+add("TV-59", "steward", bp_attest("steward", "reproducible", "2026-10-09T09:00:00Z"),
+    "attestation: steward says the artifact's build-provenance is reproducible")
+add("TV-60", "mallory", member_of("mallory", "erin", "2026-10-08T17:00:00Z"),
+    "attestation: mallory, whom commons never appointed, enrolls Erin")
+add("TV-61", "erin", member_of("erin", "erin", "2026-10-08T17:30:00Z"),
+    "attestation: Erin accepts membership of commons")
+add("TV-62", "erin", bp_attest("erin", "reproducible", "2026-10-09T09:30:00Z"),
+    "attestation: Erin says the artifact's build-provenance is reproducible")
+add("TV-63", "carol", community_trust("carol", 2, ["reproducible", "attested"], "2026-10-08T18:00:00Z"),
+    "trust, community form: Carol trusts any 2 members of commons about build-provenance in {reproducible, attested}; this and trusts are absent")
+add("TV-64", "carol", community_trust("carol", 2, ["reproducible", "attested"], "2026-10-08T18:30:00Z",
+                                      deleg={1: 2, 2: [{1: tref("build-provenance"), 3: ["reproducible"]}]}),
+    "trust, community form: as TV-63, and the members may delegate together, depth 2 within {reproducible}")
+add("TV-65", "alice", bp_trust("alice", "faythe", ["reproducible"], "2026-10-09T10:00:00Z"),
+    "trust: Alice trusts Faythe about build-provenance in {reproducible}")
+add("TV-66", "bob", bp_trust("bob", "faythe", ["reproducible"], "2026-10-09T10:30:00Z"),
+    "trust: Bob trusts Faythe on exactly TV-65's terms; with it, a co-issued edge (SPEC-0004 §6.4)")
+add("TV-67", "bob", bp_trust("bob", "faythe", ["reproducible"], "2026-10-09T11:00:00Z", deleg={1: 1}),
+    "trust: Bob trusts Faythe about {reproducible} and lets her delegate one hop; not TV-65's terms")
+add("TV-68", "faythe", bp_attest("faythe", "reproducible", "2026-10-09T12:00:00Z"),
+    "attestation: Faythe says the artifact's build-provenance is reproducible")
+add("TV-69", "alice", community_trust("alice", 2, ["reproducible"], "2026-10-09T08:00:00Z"),
+    "trust, community form: Alice trusts any 2 members of commons about {reproducible}; under TV-5 it is a hop to a set (SPEC-0004 §6.4)")
+
+MEMBERS = ["TV-49", "TV-50", "TV-51", "TV-52", "TV-53", "TV-54", "TV-55"]
+# Expected SPEC-0004 §5.4 and §6.4 answers. Declared, not computed here; the
+# wallet engine (`communities.py`, `reduce.py`, T-095) is checked against them.
+# `counted` lists the members that counted; `not_members` maps a key that
+# attested but is not a member to the start of its §5.4 sentence.
+COMMUNITY_EVALS = [
+    ("G-1", "TV-63", MEMBERS + ["TV-4", "TV-17"], "yes", None, ["alice", "bob"], {},
+     "Alice, Bob and Dave are members; Alice and Bob attest: 2 of 3"),
+    ("G-2", "TV-63", MEMBERS + ["TV-4"], "no", "threshold-not-met", ["alice"], {},
+     "only Alice attests; Bob and Dave are named as not counted, each with the steward that enrolled them"),
+    ("G-3", "TV-63", MEMBERS[:-1] + ["TV-4", "TV-19"], "no", "threshold-not-met", ["alice"],
+     {"dave": "enrolled by"},
+     "Dave was enrolled but never accepted (no TV-55), so his attestation is not-a-member"),
+    ("G-4", "TV-63", MEMBERS + ["TV-56", "TV-4", "TV-17"], "no", "threshold-not-met", ["alice"],
+     {"bob": "left: acceptance revoked"},
+     "Bob revoked his acceptance (TV-56), so he has left and his attestation is not-a-member"),
+    ("G-5", "TV-63", MEMBERS + ["TV-57", "TV-58", "TV-59", "TV-4"], "yes", None, ["alice", "steward"], {},
+     "the steward enrolled and accepted itself, so it counts as a member; the verdict says it enrolled itself"),
+    ("G-6", "TV-63", MEMBERS + ["TV-60", "TV-61", "TV-62", "TV-4"], "no", "threshold-not-met", ["alice"],
+     {"erin": "enrolled by"},
+     "mallory was never appointed, so Erin's enrollment does not count, though she accepted"),
+    ("G-7", "TV-64", MEMBERS + ["TV-65", "TV-66", "TV-68"], "yes", None, [], {},
+     "the community delegates: Alice and Bob each trust Faythe on identical terms, one co-issued edge, and Faythe attests"),
+    ("G-8", "TV-64", MEMBERS + ["TV-65", "TV-67", "TV-68"], "no", "threshold-not-met", [], {},
+     "Bob's trust to Faythe has a may-delegate that Alice's lacks: no two members agree, so the edge is not followed"),
+    ("G-9", "TV-5", MEMBERS + ["TV-69", "TV-17", "TV-19"], "yes", None, ["bob", "dave"], {},
+     "a hop to a set: Carol's TV-5 lets Alice delegate one hop, Alice trusts 2 members of commons (TV-69), and Bob and Dave attest; Carol trusts neither directly"),
+]
+
 # ---------------------------------------------------------------- negative vectors
 N = {}
 def bad(name, env, why, step):
@@ -665,6 +778,16 @@ def bad_name(name, labels, why):
     bad(name, envelope(kid("alice"), tb, sign("alice", tb)), why, "V7 structure")
 bad_name("N-12", [], "name target with an empty label list; a name has at least one label")
 bad_name("N-13", ["Fred"], "name target whose label \"Fred\" is outside [a-z][a-z0-9-]{0,62}")
+# N-14…N-16: SPEC-0002 0.12.0 §8.6. Well-formed CBOR, correctly signed; only V8 can see them.
+s14 = threshold_trust(2, ["alice"]); s14[6][3] = [kid("alice"), kid("alice")]
+bad_threshold("N-14", s14, "threshold form whose trusts lists Alice twice; trusts must not repeat a kid",
+              "V8 threshold form")
+s15 = threshold_trust(2, members); s15[6][5] = kid("commons")
+bad_threshold("N-15", s15, "trust carrying both trusts and community; a trust carries one or the other",
+              "V8 threshold form")
+s16 = community_trust("carol", 2, ["reproducible"], "2026-10-08T18:00:00Z"); del s16[6][4]
+bad_threshold("N-16", s16, "community form without threshold; a 1-of-n trust to a community is written threshold: 1",
+              "V8 threshold form")
 
 # ---------------------------------------------------------------- output
 hx = lambda b: b.hex()
@@ -709,6 +832,12 @@ out = {
                                   "answer": ans, "reason": why, "at_statement": anc if why else None,
                                   "counted": counted, "note": note}
                               for e, anc, s, val, at, ans, why, counted, note in TH_EVALS},
+    # SPEC-0004 §5.4 and §6.4 over communities; the engine reads these (T-095).
+    "community_evaluations": {e: {"anchor": anc, "context": "community", "statements": s,
+                                  "ask": {"this": "artifact", "build-provenance": "reproducible"},
+                                  "at": ASK_AT, "answer": ans, "reason": why, "counted": counted,
+                                  "not_members": nm, "note": note}
+                              for e, anc, s, ans, why, counted, nm, note in COMMUNITY_EVALS},
 }
 (HERE / "vectors.json").write_text(json.dumps(out, indent=2) + "\n")
 
@@ -760,5 +889,14 @@ md += ["", "### Threshold evaluations (SPEC-0004 §6.4; T-043)", "",
        "| eval | anchor | statements | value | at | answer | reason | counted |", "|---|---|---|---|---|---|---|---|"]
 md += [f"| {e} | {anc} | {', '.join(s)} | {val} | {at} | **{ans}** | {why or '—'} | {', '.join(counted) or '∅'} |"
        for e, anc, s, val, at, ans, why, counted, _ in TH_EVALS]
+md += ["", "### Community evaluations (SPEC-0004 §5.4, §6.4; T-095)", "",
+       "The anchor is the trust statement shown, in context `community`; ask: is the artifact's "
+       f"build-provenance reproducible, at {ASK_AT}. `counted` lists the members that counted; "
+       "`not a member` names a key that attested but is not one.", "",
+       "| eval | anchor | statements | answer | reason | counted | not a member | case |",
+       "|---|---|---|---|---|---|---|---|"]
+md += [f"| {e} | {anc} | {', '.join(s)} | **{ans}** | {why or '—'} | {', '.join(counted) or '∅'} | "
+       f"{', '.join(f'{k} ({v}…)' for k, v in nm.items()) or '—'} | {note} |"
+       for e, anc, s, ans, why, counted, nm, note in COMMUNITY_EVALS]
 (HERE / "vectors.md").write_text("\n".join(md) + "\n")
 print(f"{len(V)} positive, {len(N)} negative; DV-1 id {hx(DV1_ID)[:16]}…; encoders agree on all positive vectors")

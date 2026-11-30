@@ -15,6 +15,38 @@ The wallet engine and its `mofn` command line, `prototype/wallet/` (#65, #127).
 Every release is a prototype: DEC-004 and DEC-005 are open; do not use real
 keys.
 
+## 0.12.0 — 2026-11-29
+
+Prototype: DEC-004 and DEC-005 are open; do not use real keys.
+
+**Communities and threshold sets on paths** (T-095, W-9 mofn#181, `ADR-0009`,
+`DL-0059`):
+
+- **Communities** (`SPEC-0004` §5.4, `engine/communities.py`). A key is a
+  member of community `C` when the community or its steward has enrolled it
+  and it has accepted, both valid and unrevoked. A key that has only one of
+  the two is named `not-a-member`, with which half is missing. Membership is
+  derived for at most 256 members.
+- **Threshold sets as a state** (`SPEC-0004` §6.1, §6.4, `engine/reduce.py`).
+  A threshold or community anchor, or a threshold trust statement reached on
+  a path, gives a set state:
+  - *k* members each attest, and each counts only by its own statement;
+  - *k* members trusting one key on identical terms make one **co-issued
+    edge**;
+  - sets do not nest.
+- **V8** (`SPEC-0002` 0.12.0) rejects `trusts` that lists a kid twice, a
+  trust with both `trusts` and `community`, and `community` without
+  `threshold` (N-14, N-15, N-16).
+- **Base kind 13, `member`** (`SPEC-0003` §6.5) in definitions.
+- **The verdict** names who counted and who did not, says who enrolled each
+  member ("enrolled by itself" for a steward), and names a co-issued edge's
+  members.
+- `mofn root add KEY --threshold K` anchors any *K* members of the community
+  whose key is KEY. `mofn check` reads membership statements and revocations,
+  and the wallet's membership definitions.
+- Vectors: DV-6, TV-48…TV-69 and G-1…G-9 in `spec/vectors/ksa-core/`. Every
+  earlier vector is byte-identical.
+
 ## 0.11.1 — 2026-11-25
 
 Prototype: DEC-004 and DEC-005 are open; do not use real keys.

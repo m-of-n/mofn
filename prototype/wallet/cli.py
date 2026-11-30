@@ -68,7 +68,7 @@ from engine.errors import (
     StructureError,
     WalletError,
 )
-from engine.reduce import Anchor
+from engine.reduce import Anchor, Community
 from engine.schema import DIGEST_ALGS as SCHEMA_DIGESTS, STATEMENT, SUITES
 from engine.store import CONTROLLERS, Wallet, locate
 from engine.verifier import verify
@@ -84,6 +84,7 @@ COMMANDS = [
     ("key list", "your keys and the keys you know, with fingerprints"),
     ("key export LABEL", "write your public key again, to send to someone"),
     ("root add KEY --as YOU ...", "trust a key about one kind of claim"),
+    ("root add KEY --threshold K ...", "trust any K members of the community whose key is KEY"),
     ("root list", "print your anchors in words"),
     ("make --as LABEL --subject FILE", "make and sign one attestation"),
     ("delegate KEY --as YOU ...", "let another key say what you may, for a few days"),
@@ -288,6 +289,13 @@ def anchor_line(an: Anchor, labels: dict[bytes, str]) -> str:
     scope = anchor_line_scope(an.about)
     depth = (an.may_delegate or {}).get(1, 0)
     onward = f", may delegate {depth} hop{'s' if depth > 1 else ''}" if depth else ""
+    if isinstance(an.trusts, Community):
+        c = an.trusts.key
+        who = f"any {an.trusts.k} members of community {short(c)} ({render.key_name(c, labels)})"
+        return (
+            f"anchor: {who} trusted together in {an.context} "
+            f"about {scope}{onward} — accepted by {render.key_name(an.accepted_by, labels)}"
+        )
     return (
         f"anchor: {short(an.trusts)} ({render.key_name(an.trusts, labels)}) trusted in {an.context} "
         f"about {scope}{onward} — accepted by {render.key_name(an.accepted_by, labels)}"
@@ -305,9 +313,11 @@ def cmd_root_add(a):
     key, acceptor = w.find(a.key), w.find(a.as_)
     d = defs.load(Path(a.def_).read_bytes())
     tref = d.type_ref(a.type)
+    if a.threshold is not None and a.threshold < 1:
+        raise WalletError("--threshold is at least 1: a 1-of-n trust is written --threshold 1")
     anchor = Anchor(
         a.context,
-        key.kid,
+        Community(key.kid, a.threshold) if a.threshold else key.kid,
         [about_range(d, a.type, a.values)],
         acceptor.kid,
         ksatime.now(),
@@ -440,6 +450,7 @@ def cmd_check(a):
         at,
         a.lang,
         subject_key=kid_of(w, a.subject_key) if a.subject_key else None,
+        wallet_definitions=[f.read_bytes() for f in sorted((w.root / "definitions").glob("*.def"))],
     )
     sys.stdout.write(
         render.verdict_json(answer)
@@ -638,6 +649,10 @@ def parser() -> argparse.ArgumentParser:
     add.add_argument("--type", required=True)
     add.add_argument("--values")
     add.add_argument("--depth", type=int, default=0, help="how many further hops it may delegate")
+    add.add_argument(
+        "--threshold", type=int, metavar="K",
+        help="KEY is a community: trust any K of its members together (SPEC-0004 §5.4)",
+    )
     add.add_argument("--context", default="default")
     add.add_argument("--note")
     add.set_defaults(run=cmd_root_add)

@@ -123,16 +123,28 @@ def _kind_rules(s: dict, e: env.Envelope) -> None:
         threshold_form = this is None
         if threshold_form:
             rule(
-                3 in body and 4 in body, "the threshold form needs trusts and threshold"
+                not (3 in body and 5 in body),
+                "a trust carries trusts or community, not both",
             )
             rule(
-                1 <= body[4] <= len(body[3]),
-                "threshold must be between 1 and the number of keys",
+                (3 in body or 5 in body) and 4 in body,
+                "the threshold form needs trusts or community, and threshold",
             )
+            if 3 in body:
+                rule(
+                    len(set(body[3])) == len(body[3]),
+                    "trusts must not list a kid twice",
+                )
+                rule(
+                    1 <= body[4] <= len(body[3]),
+                    "threshold must be between 1 and the number of keys",
+                )
+            else:  # community form: n is not on the wire (SPEC-0002 §8.6)
+                rule(body[4] >= 1, "threshold must be at least 1")
         else:
             rule(
-                3 not in body and 4 not in body,
-                "trusts and threshold belong only to the threshold form",
+                3 not in body and 4 not in body and 5 not in body,
+                "trusts, community and threshold belong only to the threshold form",
             )
     if kind in (6, 7):
         rule(
