@@ -3,17 +3,24 @@ schema: "archdoc/v1"
 id: ADR-0009
 title: "Communities in KSA: a steward enrolls, the member accepts, and a trust or anchor counts k of a community's members"
 short_title: "ADR-0009 communities"
-description: "Gives ARCH-0001's Group principal a form, the community: a key whose members are derived from a steward's enrollment and the member's own acceptance. Registers SPEC-0003 base kind 13 (member), the community field of SPEC-0002's threshold form, and SPEC-0004 reason code not-a-member, and answers SPEC-0004 §6.4's open questions. Proposed; for the sponsor to accept in writing."
+description: "Gives ARCH-0001's Group principal a form, the community: a key whose members are derived from a steward's enrollment and the member's own acceptance. Registers SPEC-0003 base kind 13 (member), the community field of SPEC-0002's threshold form, and SPEC-0004 reason code not-a-member, and answers SPEC-0004 §6.4's open questions."
 type: decision
 category: security
-status: proposed
-version: "0.1.0"
-version_policy: "semver; while proposed, PATCH = editorial and MINOR = a changed decision; once accepted, it changes only by superseding"
+status: accepted
+version: "1.0.0"
+version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-11-29"
 updated: "2026-11-29"
-decision_makers: []
+decision_makers:
+  - role: student
+    id: ndewedo-newbury
+    authority: >
+      Decision maker on ARCH-0001 (delegated by the sponsor, October 2026;
+      DL-0021) and a code owner of every path (.github/CODEOWNERS). Accepted
+      2026-11-29, stating that written sponsor acceptance is not required:
+      ndewedo-newbury and davidhsiaotw are code owners (DL-0053).
 reviewers: []
-needs_review: true
+needs_review: false
 reviewed: false
 canonical_path: spec/ADR-0009-communities.md
 defers_to: ARCH-0001
@@ -23,22 +30,26 @@ supersedes: []
 
 # ADR-0009 — Communities in KSA
 
-**Status: proposed. For the sponsor to accept in writing.**
+**Status: accepted 2026-11-29** by `ndewedo-newbury`. They stated that written
+acceptance by the sponsor is not required, because they and `davidhsiaotw` are
+the code owners. davidhsiaotw approved the fold (mofn#196). This overrides the
+`proposed` status given below, which records the first route taken.
 
 The decisions below were made by `ndewedo-newbury`, a decision maker on
 `ARCH-0001`, in review of `ARCH-0001-PROPOSAL-v0.4.0` (proposed.2), which they
 accepted as a whole on 2026-11-26 (`DL-0053` `review.md`, "Acceptance"). The
 agent drafted the text.
 
-It is `proposed` rather than `accepted` because of `DL-0057`. The sponsor
+It is It was first written `proposed` rather than `accepted` because of `DL-0057`. The sponsor
 reopened `ADR-0002` on 2026-11-25 and objected that the project settles
 questions one ADR at a time. `DL-0057` §9 step 0 proposes that no ADR be
 accepted, except by the sponsor in writing, until one definitions document
 exists. The decision maker chose on 2026-11-29 to respect that. This ADR is
-therefore written as a proposal, and the text is folded into `ARCH-0001` 0.4.0
-and the SPECs now, as drafts. **The registry entries it names are provisional
-until it is accepted**, because `SPEC-0002` §12 and `SPEC-0003` §12 add an
-entry only "by a revision of this specification accepted through an ADR".
+therefore written as a proposal, and the text was folded into `ARCH-0001`
+0.4.0 and the SPECs as drafts, with its registry entries provisional. `SPEC-0002`
+§12 and `SPEC-0003` §12 add an entry only "by a revision of this specification
+accepted through an ADR". With this acceptance, `ARCH-0001` 0.4.1, `SPEC-0002`
+0.12.1, `SPEC-0003` 0.4.1 and `SPEC-0004` 0.8.1 register them.
 
 No `DEC-*` is decided here. `ARCH-0001` §5.5 recorded `Group` as a gap with no
 consumer, and W-9 (mofn#181) is the consumer.
@@ -151,7 +162,14 @@ These vectors are generated from the engine after T-095. They are defined in
 `ARCH-0001-PROPOSAL-v0.4.0` §8, with `group` read as `community`:
 - G-1 to G-9;
 - N-14 (`trusts: [A, A]`, rejected at V8);
-- N-15 (`trusts` together with `community`, or `community` without
-  `threshold`, rejected at V8).
+- N-15 (`trusts` together with `community`) and N-16 (`community` without
+  `threshold`), each rejected at V8.
 
 `mofn check --format json` and the W-7 app give the same verdict for each.
+
+**Met 2026-11-29 by wallet 0.12.0** (`DL-0059`, T-095):
+- `tests/test_communities.py` passes G-1…G-9 through the engine and again
+  through `check.run`, which is the path `mofn check` and the app take.
+- `tests/test_vectors.py` rejects N-14, N-15 and N-16 at V8.
+
+The W-9 app's own rows for these cases come with the app work.

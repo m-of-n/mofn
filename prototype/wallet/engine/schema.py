@@ -443,6 +443,7 @@ BODIES = {
         Field(2, "may-delegate", DELEGATION),
         Field(3, "trusts", ListOf(KID, min=2)),
         Field(4, "threshold", Uint()),
+        Field(5, "community", KID),  # SPEC-0002 §8.6 community form; ADR-0009
     ),
     6: Map(Field(1, "revokes", Bstr(32), True)),
     7: Map(Field(1, "note", Tstr())),

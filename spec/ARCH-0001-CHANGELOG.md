@@ -5,7 +5,7 @@ title: "ARCH-0001 changelog"
 type: changelog
 parent: ARCH-0001
 status: active
-version: "0.4.0"
+version: "0.4.1"
 date: "2026-09-15"
 updated: "2026-11-29"
 canonical_path: spec/ARCH-0001-CHANGELOG.md
@@ -14,6 +14,16 @@ canonical_path: spec/ARCH-0001-CHANGELOG.md
 # ARCH-0001 changelog
 
 Format: newest first. Versions match the architecture document.
+
+## 0.4.1 — 2026-11-29
+
+PATCH. **`ADR-0009` accepted** by `ndewedo-newbury`. They stated that written
+sponsor acceptance is not required because they and `davidhsiaotw` are the
+code owners (`DL-0053`). The community registry entries are registered:
+`SPEC-0002` field key 5, `SPEC-0003` base kind 13 and `SPEC-0004` reason code
+`not-a-member` (`SPEC-0002` 0.12.1, `SPEC-0003` 0.4.1, `SPEC-0004` 0.8.1). No
+requirement or model text moves. The vectors come with the engine (T-095,
+`DL-0059`).
 
 ## 0.4.0 — 2026-11-29
 

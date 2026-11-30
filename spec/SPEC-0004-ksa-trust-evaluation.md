@@ -7,7 +7,7 @@ description: "How a relying party decides whether to believe a verified statemen
 type: specification
 category: security
 status: draft
-version: "0.8.0"
+version: "0.8.1"
 version_policy: "semver; MAJOR = any change to an evaluation result; MINOR = additive; PATCH = editorial"
 date: "2026-10-14"
 updated: "2026-11-29"
@@ -136,6 +136,13 @@ proposed, `DL-0053`; `ARCH-0001` 0.4.0).
   enrolled each.
 - §11.9 (new): communities.
 - §14.2: `not-a-member`, provisional.
+
+**0.8.1 (2026-11-29):** `ADR-0009` is accepted, so `not-a-member` is
+registered. Appendix A gains the community evaluations G-1…G-9 over SPEC-0002
+TV-48…TV-69, computed by the prototype wallet as well as declared (T-095,
+`DL-0059`). §5.4 says that a steward's attestation about itself is both its
+enrollment and its acceptance. That follows from the two conditions as
+written, and the engine reads it that way (G-5). No rule changes, so PATCH.
 
 The engine already reads (1), (2) and (5) this way (E-11…E-19), so no published
 result changes. Additive, so MINOR. Vectors G-1…G-9 come with the engine
@@ -389,7 +396,7 @@ members must each have accepted, so no key is a member against its will.
 
 ### 5.4 Communities
 
-*0.8.0; `ADR-0009` (proposed). A community is the form of `ARCH-0001`'s
+*0.8.0; `ADR-0009`. A community is the form of `ARCH-0001`'s
 `Group` principal.*
 
 A key `P` is a **member** of the community `C` at time `t` if and only if the
@@ -407,7 +414,10 @@ statement set holds both of the following:
    `c.this = [1, P]`, valid at `t` and not revoked, that assigns an attribute
    of base kind `member` with value `C`.
 
-Both are required, and neither has to come first. Some consequences:
+Both are required, and neither has to come first. A steward's, or `C`'s,
+attestation about itself is both: its enrollment, because its speaker
+qualifies, and its acceptance, because it is about its own key. Some
+consequences:
 - **Only direct appointments count.** A stewardship's `may-delegate` is
   ignored, so a steward cannot appoint stewards.
 - **Anchors don't matter.** Membership does not depend on the relying party's
@@ -843,7 +853,7 @@ remote, in which case the evaluator learns the subject and what was asked.
 `threshold-not-met`, `rotated-out`, `compromised`, `work-bound`,
 `process-not-met`, `definition-unobtainable`, `definition-non-conforming`,
 `unattributed-definition`, `name-unresolved`, `name-foreign`, `name-cycle`,
-`not-a-member` (0.8.0, provisional until `ADR-0009` is accepted).
+`not-a-member` (0.8.0, `ADR-0009`).
 
 ---
 
@@ -1008,4 +1018,32 @@ to, and what a threshold anchor's `may-delegate` would govern, are **open**.
 So is whether a member's rotation successor counts for it (§7.2, "trust
 follows the key") or only is not counted twice; asks 17 and 18 rely on the
 second, which holds under either answer. DL-0042 records both questions.
+*0.8.0 answered both, in the reading these asks already took: zero hops, and
+collapse with no stand-in (§6.4).*
+
+**Asks G-1 to G-9: communities** (§5.4, §6.4; T-095). Context `community` in
+Carol's wallet. The community is the key `commons`. It appoints `steward`
+(TV-49), who enrolls Alice, Bob and Dave (TV-50…52); each accepts
+(TV-53…55). Those seven statements are "M" below. The anchor is the trust
+statement shown:
+- TV-63: any 2 members of `commons`;
+- TV-64: as TV-63, may delegate depth 2;
+- TV-5: Carol's one-key trust to Alice, depth 1, used in G-9.
+
+Each is about `build-provenance`. Ask: is the artifact's `build-provenance`
+`reproducible`, at 2026-10-10T12:00:00Z. Machine-readable as
+`community_evaluations` in `vectors.json`.
+
+| ask | anchor | statements | answer | reason | counted | why |
+|---|---|---|---|---|---|---|
+| G-1 | TV-63 | M, TV-4, TV-17 | **yes** | — | Alice, Bob | two members agree; each is shown as enrolled by steward |
+| G-2 | TV-63 | M, TV-4 | **no** | `threshold-not-met` | Alice | Bob and Dave are named as not counted, each with who enrolled them |
+| G-3 | TV-63 | M less TV-55, TV-4, TV-19 | **no** | `threshold-not-met` | Alice | Dave is `not-a-member`: enrolled by steward, not accepted |
+| G-4 | TV-63 | M, TV-56, TV-4, TV-17 | **no** | `threshold-not-met` | Alice | Bob is `not-a-member`: left, acceptance revoked |
+| G-5 | TV-63 | M, TV-57, TV-58, TV-59, TV-4 | **yes** | — | Alice, steward | the steward counts only as a member, and the verdict says it enrolled itself |
+| G-6 | TV-63 | M, TV-60, TV-61, TV-62, TV-4 | **no** | `threshold-not-met` | Alice | Erin is `not-a-member`: enrolled by mallory, whom `commons` did not appoint |
+| G-7 | TV-64 | M, TV-65, TV-66, TV-68 | **yes** | — | — | Alice and Bob each trust Faythe on identical terms: one co-issued edge, and Faythe attests |
+| G-8 | TV-64 | M, TV-65, TV-67, TV-68 | **no** | `threshold-not-met` | — | Bob's terms differ in `may-delegate`, so the edge is not followed, and the answer says what differed |
+| G-9 | TV-5 | M, TV-69, TV-17, TV-19 | **yes** | — | Bob, Dave | a hop to a set: Alice's community trust TV-69 is followed under TV-5, and two members attest |
+
 

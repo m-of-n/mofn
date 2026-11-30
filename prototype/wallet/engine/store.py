@@ -34,7 +34,7 @@ import yaml
 
 from . import ksatime, suite
 from .errors import WalletError
-from .reduce import Anchor
+from .reduce import Anchor, Community
 
 WALLET_FILE = "wallet.yaml"
 CONTROLLERS = ("person", "organisation", "service", "agent", "software", "device")
@@ -307,7 +307,9 @@ class Wallet:
                     out.append(
                         Anchor(
                             context,
-                            _unhex(a["trusts"]),
+                            Community(_unhex(a["community"]), a["threshold"])  # SPEC-0004 §4.2
+                            if "community" in a
+                            else _unhex(a["trusts"]),
                             [
                                 {
                                     1: {
@@ -343,9 +345,15 @@ class Wallet:
         f = _trusts(self._dir(acceptor.kid), anchor.context)
         f.parent.mkdir(exist_ok=True)
         items = (_read(f) or []) if f.is_file() else []
+        if isinstance(anchor.trusts, Community):  # { community, threshold } (SPEC-0004 §4.2)
+            who = {"community": _hex(anchor.trusts.key), "threshold": anchor.trusts.k}
+        elif isinstance(anchor.trusts, bytes):
+            who = {"trusts": _hex(anchor.trusts)}
+        else:
+            raise WalletError("this wallet stores anchors to a key or to a community")
         entry = {
             "source": anchor.source,
-            "trusts": _hex(anchor.trusts),
+            **who,
             "about": [
                 {
                     "type": {"definition": _hex(r[1][1]), "label": r[1][2]},

@@ -15,22 +15,31 @@ An anchor may trust a name (§4.2), and a trust statement may target one
 rotation are applied to name bindings only; for paths and for thresholds they
 are not in this version, and the answer says 0 revocation statements were
 considered. **Short validity is the revocation mechanism here** (§7.1, §11.3).
-Threshold anchors and threshold trust statements (§6.4) start no path.
 
-An anchor may also trust a threshold set (SPEC-0004 §4.2, §6.4; T-043):
-*k* of the listed kids. Keys only, no nesting: members are kids, never names
-or thresholds. An attribute is covered through it when *k* distinct members
-each made an attestation that would be covered by a one-key anchor to that
-member with the threshold's `about` — so the same target, type and value.
-Distinctness is by kid, and keys that a rotation links count once (§7.2).
-Members attest directly: a threshold anchor's `may-delegate`, and threshold
-trust statements as hops, are not followed yet (T-095). The answer names
-every member, whether it counted, and why not. Reasoning: DL-0042.
+Threshold sets (SPEC-0004 §6.1, §6.4; T-043, T-095). A threshold anchor, or
+a threshold trust statement followed under §6.3 items 2–6, gives a **set
+state** (`SetReach`): *k* of the listed kids, or *k* of a community's
+members (§5.4, `communities.py`). From a set state:
+
+- **Coverage.** An attribute is covered when *k* distinct members each made
+  an attestation that a one-key state at that member, with the set's scope
+  and cap, would cover. A member counts only by its own statement (zero
+  hops).
+- **The co-issued edge.** *k* distinct members each trust one key `K′` on
+  identical `about` and `may-delegate`. That edge is followed as one, under
+  §6.3 items 3–6 against the set state.
+- **No nesting.** A threshold statement reached from a set state is not
+  followed.
+
+Distinctness is by kid, and keys that a rotation links count once (§7.2). A
+successor that is not itself a member does not count for its predecessor.
+The answer names every member, whether it counted and why not, and for a
+community who enrolled it. Reasoning: DL-0042, DL-0053, DL-0059.
 """
 
 from dataclasses import dataclass, field, replace
 
-from . import ksatime
+from . import communities, ksatime
 from .definition import Definition, conforms_to_template
 from .encoding.ksa_cbor import encode
 from .names import T_KEY, T_NAME, Resolution, Resolver, valid_at
@@ -49,10 +58,19 @@ class Threshold:
     k: int
 
 
+@dataclass(frozen=True)
+class Community:
+    """`{ community: kid, threshold: uint }` (SPEC-0004 §4.2, §5.4): any `k` of
+    the community's members at the evaluation time."""
+
+    key: bytes
+    k: int
+
+
 @dataclass
 class Anchor:
     context: str
-    trusts: bytes | list | Threshold  # a kid, a name [7, kid, [label, ...]], or k of n kids (SPEC-0004 §4.2)
+    trusts: bytes | list | Threshold | Community  # a kid, a name, k of n kids, or k of a community (§4.2)
     about: list[dict]
     accepted_by: bytes
     accepted_at: int
@@ -64,7 +82,7 @@ class Anchor:
 
 def anchor_from(v: Verified, context: str, accepted_by: bytes, accepted_at: int) -> Anchor:
     """The anchor an accepted trust statement makes (§4.3, §6.2)."""
-    target = v.this[1] if v.this[0] == T_KEY else v.this
+    target = threshold_of(v) or (v.this[1] if v.this[0] == T_KEY else v.this)
     return Anchor(
         context,
         target,
@@ -75,6 +93,15 @@ def anchor_from(v: Verified, context: str, accepted_by: bytes, accepted_at: int)
         may_delegate=v.body.get(2),
         not_on_or_after=v.statement.get(5, {}).get(2),
     )
+
+def threshold_of(v: Verified) -> "Threshold | Community | None":
+    """The set a threshold-form trust statement trusts (SPEC-0002 §8.6), or None."""
+    if v.kind != TRUST or v.this is not None:
+        return None
+    if 5 in v.body:
+        return Community(v.body[5], v.body[4])
+    return Threshold(tuple(v.body[3]), v.body[4])
+
 
 @dataclass
 class Ask:
@@ -89,8 +116,10 @@ class Hop:
     """One followed trust statement, and the scope after it (§10.3)."""
 
     statement: Verified
-    key: bytes
+    key: bytes | None  # for a hop to a set state: the community key, or None for listed kids
     scope: list[dict]
+    th: "Threshold | Community | None" = None  # set when the hop reaches a set state
+    co: tuple = ()  # a co-issued edge (§6.4): the k members' identical trusts
 
 
 @dataclass
@@ -103,6 +132,21 @@ class Reach:
     deleg: dict | None
     cap: int | None
     allow: frozenset | None  # None: every key
+    exclude: frozenset
+    visited: frozenset
+    hops: tuple = ()
+
+
+@dataclass
+class SetReach:
+    """The §6.1 set state: k of `th`'s members, and the hops that reached it."""
+
+    anchor: Anchor
+    th: Threshold | Community
+    scope: list[dict]
+    deleg: dict | None
+    cap: int | None
+    allow: frozenset | None
     exclude: frozenset
     visited: frozenset
     hops: tuple = ()
@@ -152,6 +196,8 @@ class Member:
     statement: Verified | None = None
     code: str | None = None
     same_as: bytes | None = None  # counted already, as a key a rotation links to this one
+    enrolled_by: bytes | None = None  # a community's: C itself or its steward (R-O-08)
+    member: bool = True  # False: offered toward a community it is not a member of
 
 
 @dataclass
@@ -160,6 +206,9 @@ class ThresholdCovered:
     anchor: Anchor
     scope: dict
     members: list[Member]
+    th: "Threshold | Community | None" = None
+    n: int = 0  # members at the evaluation time
+    path: tuple = ()  # the Hops before the set state; () for a threshold anchor
 
     @property
     def statements(self) -> list[Verified]:
@@ -169,6 +218,8 @@ class ThresholdCovered:
 @dataclass
 class ThresholdStopped(Stopped):
     members: list[Member] = field(default_factory=list)
+    th: "Threshold | Community | None" = None
+    n: int = 0
 
 
 @dataclass
@@ -194,7 +245,7 @@ def evaluate(
     mine, unresolved = _resolve_anchors(
         [a for a in anchors if a.context == ask.context], statements, definitions, ask, result
     )
-    reached, broken, bounded = _walk(mine, statements, definitions, ask.at)
+    reached, broken, sets, bounded = _walk(mine, statements, definitions, ask.at)
     if bounded:  # §6.5: a bound yields no, never a partial yes
         result.stopped += [
             Stopped(a, "work-bound", f"more than {MAX_WORK} delegation edges to examine")
@@ -229,74 +280,100 @@ def evaluate(
                 break
             reasons.append(hit)
         else:
-            met, unmet = _thresholds(attr, ask, statements, mine, definitions, attributed)
+            met, unmet = _thresholds(attr, ask, statements, sets, definitions, attributed)
             if met:
                 result.covered.append(met)
+            elif any(r.link is not None for r in reasons) and not any(
+                m.statement for u in unmet for m in getattr(u, "members", ())
+            ):
+                # No member of any set attested, but a chain to the speaker
+                # broke: that link is the answer to name first (§10.3).
+                result.stopped += named + reasons + unmet
             else:
-                # A context that holds a threshold anchor is told first why it was not met.
+                # A context that holds a threshold set is told first why it was not met.
                 result.stopped += named + unmet + reasons
     return result
 
 
-def _thresholds(attr, ask, statements, anchors, definitions, attributed):
-    """§6.4 for each threshold anchor: the first one met, else why each was not."""
+def _thresholds(attr, ask, statements, sets, definitions, attributed):
+    """§6.4 for each set state: the first one met, else why each was not."""
     unmet, resolver = [], None
-    for a in anchors:
-        if not isinstance(a.trusts, Threshold):
-            continue
+    for sr in sets:
         resolver = resolver or Resolver(statements, definitions, ask.at)
-        got = _threshold(a, attr, ask, statements, definitions, attributed, resolver)
+        try:
+            got = _threshold(sr, attr, ask, statements, definitions, attributed, resolver)
+        except communities.Bound as e:
+            got = Stopped(attr, "work-bound", str(e), anchor=sr.anchor, path=sr.hops)
         if isinstance(got, ThresholdCovered):
             return got, []
         unmet.append(got)
     return None, unmet
 
 
-def _threshold(anchor, attr, ask, statements, definitions, attributed, resolver):
-    """Count members of `anchor.trusts` that each have a covered attestation.
+def set_members(th, statements, definitions, at):
+    """The members of a set at `at`, and for a community the standing of every
+    key that has an enrollment or an acceptance (§5.4). Raises
+    `communities.Bound`."""
+    if isinstance(th, Community):
+        m = communities.members(th.key, statements, definitions, at)
+        return m.members, m.standings
+    return list(dict.fromkeys(th.keys)), {}
 
-    Each member is checked as if the anchor were a one-key anchor to it, with
-    the threshold's `about` (§6.4: "reached as the start of a sub-path with
-    that scope"), so `_cover` gives the same reasons a one-key anchor would.
+
+def _threshold(sr: SetReach, attr, ask, statements, definitions, attributed, resolver):
+    """Count members of the set that each have a covered attestation.
+
+    Each member is checked as a one-key state at that member with the set's
+    scope and cap and no onward delegation: a member counts only by its own
+    statement (§6.4, zero hops), and `_cover` gives the reasons a one-key
+    anchor would. For a community, a key that attested but is not a member is
+    named, with `not-a-member` and why (§5.4).
     """
-    th: Threshold = anchor.trusts
+    th = sr.th
+    keys, standings = set_members(th, statements, definitions, ask.at)
+    cands = {}
+    for s in statements:
+        if s.kind == 4 and s.this == ask.subject and attr in s.body[1]:
+            cands.setdefault(s.says, []).append(s)
     members, heads, scope = [], {}, None
-    for key in dict.fromkeys(th.keys):  # distinct by kid
-        alone = replace(anchor, trusts=key)
-        # One hop only: members attest directly (no statements to walk), so the
-        # member is reached exactly as a one-key anchor to it would be.
-        reached, broken, _ = _walk([alone], [], definitions, ask.at)
-        cands = [
-            s
-            for s in statements
-            if s.kind == 4 and s.says == key and s.this == ask.subject and attr in s.body[1]
-        ]
+    for key in keys:
+        alone = Reach(sr.anchor, key, sr.scope, None, sr.cap, None, frozenset(), frozenset({key}), sr.hops)
+        by = standings[key].enrolled_by if key in standings else None
         why = None
-        for s in cands:
-            hit = _cover(s, attr, ask, reached, broken, definitions, attributed)
+        for s in cands.get(key, []):
+            hit = _cover(s, attr, ask, [alone], [], definitions, attributed)
             if isinstance(hit, Covered):
                 head = resolver.successor(key)
                 if head in heads:
                     why = Member(key, False, f"a rotation links it to {_short(heads[head])}, counted already",
-                                 s, same_as=heads[head])
+                                 s, same_as=heads[head], enrolled_by=by)
                 else:
                     heads[head] = key
                     scope = scope or hit.scope
-                    why = Member(key, True, "made a covered attestation", s)
+                    why = Member(key, True, "made a covered attestation", s, enrolled_by=by)
                 break
-            why = why or Member(key, False, hit.detail, s, hit.code)
+            why = why or Member(key, False, hit.detail, s, hit.code, enrolled_by=by)
         members.append(why or Member(key, False, "no verified attestation by this key assigns this value",
-                                     code="not-verified"))
+                                     code="not-verified", enrolled_by=by))
+    if isinstance(th, Community):  # attested, but not a member: say why (§5.4)
+        for key, st in sorted(standings.items()):
+            if not st.member and key in cands:
+                members.append(Member(key, False, st.why_not, cands[key][0], "not-a-member",
+                                      enrolled_by=st.enrolled_by, member=False))
     counted = [m for m in members if m.counted]
+    n = len(keys)
     if len(counted) >= th.k:
-        return ThresholdCovered(attr, anchor, scope, members)
+        return ThresholdCovered(attr, sr.anchor, scope, members, th, n, sr.hops)
     return ThresholdStopped(
         attr,
         "threshold-not-met",
-        f"{th.k} of {len(members)} keys needed, {len(counted)} counted: "
+        f"{th.k} of {n} {'members' if isinstance(th, Community) else 'keys'} needed, {len(counted)} counted: "
         + "; ".join(f"{_short(m.key)} " + ("counted" if m.counted else f"not counted, {m.detail}") for m in members),
-        anchor=anchor,
+        anchor=sr.anchor,
+        path=sr.hops,
         members=members,
+        th=th,
+        n=n,
     )
 
 
@@ -404,19 +481,22 @@ def _earliest(*caps):
 
 def _walk(anchors: list[Anchor], statements: list[Verified], definitions, at: int):
     """Every §6.1 state reachable from `anchors` (§6.2), breadth first, and
-    every link that was not followed (§6.3). Returns (reached, broken,
-    bounded); `bounded` is True when §6.5's work bound was exceeded."""
-    trusts = sorted(
-        (s for s in statements if s.kind == TRUST and s.this is not None),
-        key=lambda s: s.digest,
-    )
+    every link that was not followed (§6.3). Returns (reached, broken, sets,
+    bounded): the key states, the broken links, the set states (§6.4), and
+    whether §6.5's work bound was exceeded."""
+    trusts = sorted((s for s in statements if s.kind == TRUST), key=lambda s: s.digest)
     resolver = None
-    reached, broken, frontier, work = [], [], [], 0
+    reached, broken, sets, frontier, work = [], [], [], [], 0
     for a in anchors:
-        if not isinstance(a.trusts, bytes):  # a threshold anchor (§6.4)
+        if isinstance(a.trusts, list):  # an unresolved name; _resolve_anchors reports it
             continue
         if not _before(at, a.not_on_or_after):
-            broken.append(Broken(a, None, a.trusts, "not-valid-at-time", "the anchor's statement has expired"))
+            to = a.trusts if isinstance(a.trusts, bytes) else None
+            broken.append(Broken(a, None, to, "not-valid-at-time", "the anchor's statement has expired"))
+            continue
+        if isinstance(a.trusts, (Threshold, Community)):  # §6.2: a set state
+            frontier.append(SetReach(a, a.trusts, a.about, a.may_delegate, a.not_on_or_after,
+                                     None, frozenset(), frozenset()))
             continue
         frontier.append(
             Reach(a, a.trusts, a.about, a.may_delegate, a.not_on_or_after,
@@ -424,9 +504,35 @@ def _walk(anchors: list[Anchor], statements: list[Verified], definitions, at: in
         )
     while frontier:
         r = frontier.pop(0)
+        if isinstance(r, SetReach):
+            sets.append(r)
+            try:
+                edges = _coissued(r, trusts, statements, definitions, at)
+            except communities.Bound:
+                continue  # reported by _thresholds as work-bound
+            for nxt in edges:
+                work += 1
+                if work > MAX_WORK:
+                    return reached, broken, sets, True
+                if isinstance(nxt, (Reach, SetReach)):
+                    frontier.append(nxt)
+                else:
+                    broken.append(nxt)
+            continue
         reached.append(r)
         for s in trusts:
             if s.says != r.key:
+                continue
+            if s.this is None:  # a threshold trust statement: a hop to a set state (§6.4)
+                work += 1
+                if work > MAX_WORK:
+                    return reached, broken, sets, True
+                nxt = _follow(r, s, None, definitions, at)
+                if isinstance(nxt, SetReach):
+                    frontier.append(nxt)
+                else:
+                    th = threshold_of(s)
+                    broken.append(Broken(r.anchor, s, getattr(th, "key", None), *nxt, r.hops))
                 continue
             if s.this[0] == T_NAME:  # §6.3 item 1: each key a name resolves to is an edge
                 resolver = resolver or Resolver(statements, definitions, at)
@@ -438,17 +544,85 @@ def _walk(anchors: list[Anchor], statements: list[Verified], definitions, at: in
                     continue
                 work += 1
                 if work > MAX_WORK:
-                    return reached, broken, True
+                    return reached, broken, sets, True
                 nxt = _follow(r, s, k, definitions, at)
                 if isinstance(nxt, Reach):
                     frontier.append(nxt)
                 else:
                     broken.append(Broken(r.anchor, s, k, *nxt, r.hops))
-    return reached, broken, False
+    return reached, broken, sets, False
 
 
-def _follow(r: Reach, s: Verified, k: bytes, definitions, at: int):
-    """§6.3: the state at `k` after following `s` from `r`, or (code, detail)."""
+def _coissued(sr: SetReach, trusts, statements, definitions, at):
+    """§6.4 from a set state: one edge to each key `K′` that `k` distinct
+    members trust on identical `about` and `may-delegate`, as a `Reach`;
+    else a `Broken` (`threshold-not-met`) naming who agreed and what differed.
+    Threshold statements by members are not followed (no nesting)."""
+    keys, _ = set_members(sr.th, statements, definitions, at)
+    if not keys:
+        return []
+    resolver = Resolver(statements, definitions, at)
+    heads = {k: resolver.successor(k) for k in keys}
+    by_target: dict[bytes, dict[bytes, list[Verified]]] = {}
+    for s in trusts:
+        if s.says not in heads or s.this is None or s.this[0] != T_KEY:
+            continue
+        if not s.key_in_store or not valid_at(s, at):
+            continue
+        terms = _terms(s)
+        by_target.setdefault(s.this[1], {}).setdefault(terms, []).append(s)
+    out = []
+    for k2, groups in sorted(by_target.items()):
+        if k2 in sr.visited:
+            continue
+        best = None
+        for terms, ss in sorted(groups.items()):
+            agree = {heads[s.says]: s for s in ss}  # distinct members; linked keys once
+            if len(agree) >= sr.th.k and best is None:
+                best = list(agree.values())
+        if best is None:
+            ss = [s for g in groups.values() for s in g]
+            agreed = max(len({heads[s.says] for s in g}) for g in groups.values())
+            differs = _differs(groups) if len(groups) > 1 else None
+            detail = (
+                f"{sr.th.k} members must each trust {_short(k2)} on identical terms; "
+                + (f"{agreed} did, and they differ in {differs}" if differs
+                   else f"{len({heads[s.says] for s in ss})} did")
+            )
+            out.append(Broken(sr.anchor, ss[0], k2, "threshold-not-met", detail, sr.hops))
+            continue
+        rep = best[0]
+        pseudo = Reach(sr.anchor, None, sr.scope, sr.deleg, sr.cap, sr.allow, sr.exclude,
+                       sr.visited, sr.hops)
+        nxt = _follow(pseudo, rep, k2, definitions, at)
+        if isinstance(nxt, Reach):
+            cap = _earliest(nxt.cap, *(s.statement.get(5, {}).get(2) for s in best))
+            last = replace(nxt.hops[-1], co=tuple(best))
+            out.append(replace(nxt, cap=cap, hops=nxt.hops[:-1] + (last,)))
+        else:
+            out.append(Broken(sr.anchor, rep, k2, *nxt, sr.hops))
+    return out
+
+
+def _terms(s: Verified) -> bytes:
+    """`about` and `may-delegate`, as bytes: equal bytes are identical terms (§6.4)."""
+    return encode([s.body[1]] + ([s.body[2]] if 2 in s.body else []))
+
+
+def _differs(groups: dict) -> str:
+    firsts = [g[0] for g in groups.values()]
+    fields = []
+    if len({encode(s.body[1]) for s in firsts}) > 1:
+        fields.append("about")
+    if len({encode([s.body[2]] if 2 in s.body else []) for s in firsts}) > 1:
+        fields.append("may-delegate")
+    return " and ".join(fields) or "their terms"
+
+
+def _follow(r: Reach, s: Verified, k: bytes | None, definitions, at: int):
+    """§6.3: the state at `k` after following `s` from `r`, or (code, detail).
+    With `k` None, `s` is a threshold trust statement, and the result is the
+    set state it gives (§6.4); item 1 and item 5 do not apply to it."""
     if len(r.hops) + 1 >= MAX_EDGES:  # the anchor is the first edge
         return ("work-bound", f"a path may have at most {MAX_EDGES} edges")
     if not s.key_in_store:
@@ -472,6 +646,16 @@ def _follow(r: Reach, s: Verified, k: bytes, definitions, at: int):
     if 3 in d:
         allow = frozenset(d[3]) if allow is None else allow & frozenset(d[3])
     exclude = r.exclude | frozenset(d.get(4, ()))
+    if k is None:  # a hop to a set state (§6.4)
+        onward = s.body.get(2)
+        if onward is not None:  # item 6
+            why = _onward_ok(onward, d, s.body[1], allow, exclude, definitions)
+            if why:
+                return why
+        th = threshold_of(s)
+        cap = _earliest(r.cap, d.get(5), s.statement.get(5, {}).get(2))
+        hop = Hop(s, getattr(th, "key", None), s.body[1], th)
+        return SetReach(r.anchor, th, s.body[1], onward, cap, allow, exclude, r.visited, r.hops + (hop,))
     if allow is not None and k not in allow:  # item 5
         return ("key-not-allowed", "the delegate's key is not one the chain allows")
     if k in exclude:

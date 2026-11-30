@@ -58,7 +58,7 @@ counted four live senses. The decision maker chose *community* for the new one
 
 | sense | where | is now written |
 |---|---|---|
-| **community**: a key whose members are derived from a steward's enrollment and each member's own acceptance | `ARCH-0001` 0.4.0 §4.1, R-M-13…R-M-16; `SPEC-0004` §5.4; `ADR-0009` (proposed) | **community** (the `Group` principal's form) |
+| **community**: a key whose members are derived from a steward's enrollment and each member's own acceptance | `ARCH-0001` 0.4.0 §4.1, R-M-13…R-M-16; `SPEC-0004` §5.4; `ADR-0009` | **community** (the `Group` principal's form) |
 | **name group**: two bindings of one label, so a name denotes both keys (SDSI, RFC 2693 §6) | `SPEC-0004` §5.3.3, `ADR-0008` | **group**, only as "a name's group" |
 | **panel**: a set of keys that may speak on a topic | `GLOSSARY` below, `SPEC-0005` §4 | **panel** |
 | **`Group` principal** | `ARCH-0001` §4.1 since v0.1.0 | **`Group`**, the model type; its KSA form is a community |

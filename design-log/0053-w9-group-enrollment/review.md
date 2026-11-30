@@ -136,8 +136,6 @@ not moved to the next milestone.
   T-095.
 - Part B is mofn#197 (group content key, R-O-09, K-1, K-2, the suite key
   exchange), created 2026-11-26 with the human's approval of its text.
-- **The sponsor's written acceptance of `ADR-0009`.** Until then, field key 5,
-  base kind 13 and `not-a-member` are provisional.
 - **T-095:** the engine, then the vectors G-1…G-9, N-14 and N-15, then the W-9
   app.
 - A second reader for `SPEC-0004` §5.4 and §6.4. Declined at acceptance, but

@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from . import definition as defs, render, statement
 from .definition import Definition
 from .errors import DefinitionError, Rejected
-from .reduce import Anchor, Ask, Coverage, Member, ThresholdCovered, evaluate
+from .reduce import Anchor, Ask, Community, Coverage, Member, Threshold, ThresholdCovered, evaluate
 from . import schema
 from .schema import TARGET
 from .verifier import Verified, verify
@@ -97,16 +97,15 @@ class Answer:
                             {
                                 "anchor": c.anchor.source,
                                 "accepted-by": name(c.anchor.accepted_by),
-                                "key": name(c.anchor.trusts),
-                                "kid": c.anchor.trusts.hex(),
+                                **_key_json(c.anchor.trusts, name),
                                 "scope": _scope_json(c.anchor.about),
                             }
                         ]
                         + [
                             {
                                 "trust": h.statement.digest.hex(),
-                                "key": name(h.key),
-                                "kid": h.key.hex(),
+                                **_key_json(h.th or h.key, name),
+                                **_co_json(h, name),
                                 "scope": _scope_json(h.scope),
                             }
                             for h in c.path
@@ -283,11 +282,19 @@ def _standing(s, a: dict, answer: Answer) -> dict:
         if isinstance(c, ThresholdCovered):
             if s.digest not in {x.digest for x in c.statements}:
                 continue
-            th = c.anchor.trusts
-            chain = [
-                _root(c.anchor, s.says, name)
-                | {"threshold": {"k": th.k, "n": len(set(th.keys))}}
-            ]
+            member = next(m for m in c.members if m.statement and m.statement.digest == s.digest)
+            if c.path:  # a set reached by a hop (§6.4): the chain to it, then the member
+                chain = (
+                    [_root(c.anchor, c.anchor.trusts, name)]
+                    + _hops(c.path, name)
+                    + [_member_node(member, name)]
+                )
+            else:
+                chain = [
+                    _root(c.anchor, s.says, name)
+                    | {"threshold": _set_json(c.th, c.n, name)}
+                    | _enrolled_json(member, name)
+                ]
         elif c.statement.digest == s.digest:
             chain = [_root(c.anchor, c.anchor.trusts, name)] + _hops(c.path, name)
         else:
@@ -310,7 +317,7 @@ def _standing(s, a: dict, answer: Answer) -> dict:
         if not (mine or member or st.statement is None):
             continue
         chain = []
-        if st.anchor is not None and isinstance(st.anchor.trusts, bytes):
+        if st.anchor is not None and not isinstance(st.anchor.trusts, list):
             chain = [_root(st.anchor, st.anchor.trusts, name)] + _hops(st.path, name)
         out = {
             "result": "no-standing",
@@ -339,13 +346,12 @@ def _standing(s, a: dict, answer: Answer) -> dict:
     }
 
 
-def _root(anchor: Anchor, key: bytes, name) -> dict:
+def _root(anchor: Anchor, key, name) -> dict:
     return {
         "role": "root",
         "anchor": anchor.source,
         "accepted-by": name(anchor.accepted_by),
-        "key": name(key),
-        "kid": key.hex(),
+        **_key_json(key, name),
     }
 
 
@@ -354,11 +360,48 @@ def _hops(path, name) -> list[dict]:
         {
             "role": "delegation",
             "trust": h.statement.digest.hex(),
-            "key": name(h.key),
-            "kid": h.key.hex(),
+            **_key_json(h.th or h.key, name),
+            **_co_json(h, name),
         }
         for h in path
     ]
+
+
+def set_text(th, name, n: int | None = None) -> str:
+    """'2 of community Commons' or '2 of 3 keys' (SPEC-0004 §6.4)."""
+    if isinstance(th, Community):
+        of = f" of {n}" if n is not None else ""
+        return f"{th.k}{of} members of community {name(th.key)}"
+    return f"{th.k} of {len(set(th.keys))} keys"
+
+
+def _key_json(key, name) -> dict:
+    """A chain node's key: one kid, or a set (§6.4)."""
+    if isinstance(key, (Threshold, Community)):
+        return {"key": set_text(key, name), "kid": key.key.hex() if isinstance(key, Community) else None,
+                "set": _set_json(key, None, name)}
+    return {"key": name(key), "kid": key.hex()}
+
+
+def _set_json(th, n, name) -> dict:
+    if isinstance(th, Community):
+        return {"k": th.k, "n": n, "community": name(th.key), "community-kid": th.key.hex()}
+    return {"k": th.k, "n": len(set(th.keys))}
+
+
+def _co_json(h, name) -> dict:
+    """A co-issued edge (§6.4): the members whose identical trusts made it."""
+    if not getattr(h, "co", ()):
+        return {}
+    return {"co-issued-by": [name(s.says) for s in h.co], "statements": [s.digest.hex() for s in h.co]}
+
+
+def _member_node(m: Member, name) -> dict:
+    return {"role": "member", "key": name(m.key), "kid": m.key.hex()} | _enrolled_json(m, name)
+
+
+def _enrolled_json(m: Member, name) -> dict:
+    return {"enrolled-by": name(m.enrolled_by)} if m.enrolled_by else {}
 
 
 def _chain_text(chain: list[dict]) -> str:
@@ -384,19 +427,21 @@ def _member_json(m: Member, name) -> dict:
         "statement": m.statement.digest.hex() if m.statement else None,
         "reason": m.code,
         "detail": m.detail,
+        **_enrolled_json(m, name),
+        **({} if m.member else {"member": False}),
     }
 
 
 def _threshold_json(c: ThresholdCovered, name) -> dict:
     """§10.3 for a threshold: every member, and the statement each counted with."""
-    th = c.anchor.trusts
     return {
         "used": [s.digest.hex() for s in c.statements],
         "path": [
             {
                 "anchor": c.anchor.source,
                 "accepted-by": name(c.anchor.accepted_by),
-                "threshold": {"k": th.k, "n": len(set(th.keys))},
+                **({"via": _hops(c.path, name)} if c.path else {}),
+                "threshold": _set_json(c.th, c.n, name),
                 "members": [_member_json(m, name) for m in c.members],
                 "scope": {c.scope[1][2]: c.scope.get(3, "any")},
             }
@@ -427,7 +472,11 @@ def run(
     at: int,
     lang: str | None = None,
     subject_key: bytes | None = None,
+    wallet_definitions: list[bytes] = (),
 ) -> Answer:
+    """`wallet_definitions`: the definitions a wallet holds. Those with a
+    membership type (SPEC-0003 §6.5) are used to derive community members
+    (SPEC-0004 §5.4); nothing else is read from them."""
     if (artifact is None) == (subject_key is None):
         raise ValueError("check takes an artifact or a subject key, not both")
     verified = [h.verified for h in items if h.verified]
@@ -449,6 +498,11 @@ def run(
     define = defs.attributed(d, verified) if d else None
     held = {d.id: d} if d and (not referenced or d.id in referenced) else {}
     attributed = {d.id} if d and define and define.key_in_store else set()
+    membership = _membership_definitions(wallet_definitions)
+    members = [  # enrollments and acceptances (SPEC-0004 §5.4), and revocations of them
+        v for v in verified
+        if (v.kind == 4 and v.this and v.this[0] == 1 and _is_membership(v, membership)) or v.kind == 6
+    ]
 
     has = []
     for s in about:
@@ -456,9 +510,12 @@ def run(
             if a not in has:
                 has.append(a)
     ask = Ask(context, subject, has, at)
-    coverage = evaluate(ask, about + trusts, anchors, held, attributed) if about else None
+    coverage = (
+        evaluate(ask, about + trusts + members, anchors, held | membership, attributed) if about else None
+    )
 
-    hops = [h.statement for c in (coverage.covered if coverage else []) for h in c.path]
+    hops = [s for c in (coverage.covered if coverage else []) for h in c.path for s in (h.statement, *h.co)]
+    hops = list({s.digest: s for s in hops}.values())
     used = about + hops + ([define] if define else [])
     lines = [
         _integrity(items, attestations, about, subject),
@@ -588,12 +645,14 @@ def _authorization(about, coverage, d, context, labels, lang=None, subject=None)
             else "any value"
         )
         if isinstance(c, ThresholdCovered):
-            who = ", ".join(render.key_name(s.says, labels) for s in c.statements)
+            name = lambda k: render.key_name(k, labels)
+            who = ", ".join(_member_text(m, name) for m in c.members if m.counted)
+            via = f", through {_chain(c.anchor, c.path, labels)}" if c.path else ""
             return Line(
                 "authorization",
                 "pass",
-                f"{c.anchor.trusts.k} of {len(set(c.anchor.trusts.keys))} keys are trusted together in "
-                f"context {context} about {render.type_name(d, label, lang)} ({scope}), and {who} agree",
+                f"{set_text(c.th, name, c.n)} are trusted together in "
+                f"context {context} about {render.type_name(d, label, lang)} ({scope}){via}, and {who} agree",
             )
         speaker = c.path[-1].key if c.path else c.anchor.trusts
         via = (
@@ -610,7 +669,7 @@ def _authorization(about, coverage, d, context, labels, lang=None, subject=None)
     label = s.attribute[1][2]
     if s.link is not None:  # W-3: name the link that broke
         broke = f"{render.key_name(s.link.says, labels)} → {render.key_name(s.statement.says, labels)}"
-        text = f"the delegation {broke} is broken: {s.detail} ({s.code})"
+        text = f"the delegation {broke} is broken: {_named(s.detail, labels)} ({s.code})"
     elif s.code == "no-path" and s.anchor is None:
         text = (
             f"{who} was never given the right to say this: no anchor in context {context} trusts it "
@@ -621,24 +680,69 @@ def _authorization(about, coverage, d, context, labels, lang=None, subject=None)
             f"{who} is trusted in context {context}, but not about {render.type_name(d, label, lang)} "
             f"= {render.value_text(d, label, s.attribute[2], 2, lang).lower()}"
         )
-    elif s.code == "threshold-not-met":
-        th = s.anchor.trusts
-        counted = [render.key_name(m.key, labels) for m in s.members if m.counted]
-        missing = [render.key_name(m.key, labels) for m in s.members if not m.counted]
+    elif s.code == "threshold-not-met" and getattr(s, "th", None) is not None:
+        name = lambda k: render.key_name(k, labels)
+        counted = [_member_text(m, name) for m in s.members if m.counted]
+        missing = [_member_text(m, name) for m in s.members if not m.counted and m.member]
+        outside = [f"{name(m.key)} ({_named(m.detail, labels)})" for m in s.members if not m.member]
+        via = f", through {_chain(s.anchor, s.path, labels)}" if s.path else ""
         text = (
-            f"{th.k} of {len(s.members)} keys must agree in context {context} about "
-            f"{render.type_name(d, label, lang)}, and {len(counted)} did"
+            f"{set_text(s.th, name, s.n)} must agree in context {context} about "
+            f"{render.type_name(d, label, lang)}{via}, and {len(counted)} did"
             + (f" ({', '.join(counted)})" if counted else "")
-            + f"; not counted: {', '.join(missing)} (threshold-not-met)"
+            + (f"; not counted: {', '.join(missing)}" if missing else "")
+            + (f"; not a member: {', '.join(outside)}" if outside else "")
+            + " (threshold-not-met)"
         )
     else:
         text = f"{s.detail} ({s.code})"
     return Line("authorization", "fail", text)
 
 
+def _membership_definitions(blobs) -> dict:
+    out = {}
+    for b in blobs:
+        try:
+            d = defs.load(b)
+        except DefinitionError:
+            continue
+        if any(d.is_membership(label) for label in d.types):
+            out[d.id] = d
+    return out
+
+
+def _is_membership(v, membership: dict) -> bool:
+    return any(
+        a[1][1] in membership and membership[a[1][1]].is_membership(a[1][2]) for a in v.body.get(1, [])
+    )
+
+
 def _chain(anchor, path, labels) -> str:
-    keys = [anchor.trusts] + [h.key for h in path]
-    return " → ".join(render.key_name(k, labels) for k in keys)
+    name = lambda k: render.key_name(k, labels)
+    out = [set_text(anchor.trusts, name) if isinstance(anchor.trusts, (Threshold, Community)) else name(anchor.trusts)]
+    for h in path:
+        if h.th is not None:
+            out.append(set_text(h.th, name))
+        elif h.co:  # a co-issued edge (§6.4)
+            out.append(f"{name(h.key)} (trusted by {' and '.join(name(s.says) for s in h.co)} together)")
+        else:
+            out.append(name(h.key))
+    return " → ".join(out)
+
+
+def _member_text(m: Member, name) -> str:
+    """A member, and for a community who enrolled it (ARCH-0001 R-O-08)."""
+    if m.enrolled_by is None:
+        return name(m.key)
+    by = "itself" if m.enrolled_by == m.key else name(m.enrolled_by)
+    return f"{name(m.key)} (enrolled by {by})"
+
+
+def _named(text: str, labels: dict) -> str:
+    """The engine's details name keys as `key:<16 hex>…`; say the label instead."""
+    for k, label in labels.items():
+        text = text.replace(f"key:{k.hex()[:16]}…", label)
+    return text
 
 
 def _acceptance(about, held, lang=None, subject=None) -> Line:

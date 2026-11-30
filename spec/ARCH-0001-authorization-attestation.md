@@ -8,7 +8,7 @@ description: "Canonical working architecture for a native model that is not X.50
 type: architecture
 category: security
 status: draft
-version: "0.4.0"
+version: "0.4.1"
 version_policy: "semver; PATCH = editorial; MINOR = additive requirements; MAJOR = breaking model change"
 date: "2026-09-15"
 updated: "2026-11-29"
@@ -91,7 +91,7 @@ scope:
 agent_checkpoint: true
 agent_notes: >
   Other agents: treat this file as the source of truth for architecture
-  state as of v0.4.0. v0.4.0 folds in ARCH-0001-PROPOSAL-v0.4.0 (now superseded): `Group` gets a form, the community (§4.1), with R-M-13 to R-M-16 and R-O-07, R-O-08; ADR-0009, which records it, is proposed, not accepted, so the registry entries it names are provisional (mofn#181, DL-0053). v0.3.5 is editorial: ADR-0002 is reopened by the sponsor (2026-11-25, DL-0057), so §4.2's rewrite and R-M-08's generalisation no longer rest on an accepted ADR; no requirement or text moves. v0.3.4 adds §6 row notes and §6.1 (mofn#110; no requirement or DEC-* moves). v0.3.3 adds inputs to DEC-005 (no option selected). v0.3.2 moves §2.3.2 to DV-5 `library-review` v2. v0.3.1 closes the SDSI-names gap in §5.5. v0.3.0 adds §2.3, the two target applications. v0.2.0 folded ARCH-0001-PROPOSAL-v0.2.0 in (now
+  state as of v0.4.1. v0.4.1 records that ADR-0009 is accepted (2026-11-29), so the community registry entries are no longer provisional. v0.4.0 folds in ARCH-0001-PROPOSAL-v0.4.0 (now superseded): `Group` gets a form, the community (§4.1), with R-M-13 to R-M-16 and R-O-07, R-O-08; ADR-0009, which records it, is proposed, not accepted, so the registry entries it names are provisional (mofn#181, DL-0053). v0.3.5 is editorial: ADR-0002 is reopened by the sponsor (2026-11-25, DL-0057), so §4.2's rewrite and R-M-08's generalisation no longer rest on an accepted ADR; no requirement or text moves. v0.3.4 adds §6 row notes and §6.1 (mofn#110; no requirement or DEC-* moves). v0.3.3 adds inputs to DEC-005 (no option selected). v0.3.2 moves §2.3.2 to DV-5 `library-review` v2. v0.3.1 closes the SDSI-names gap in §5.5. v0.3.0 adds §2.3, the two target applications. v0.2.0 folded ARCH-0001-PROPOSAL-v0.2.0 in (now
   superseded) and carried ADR-0002, ADR-0003, ADR-0007 and the T-012c
   delegation decision into §4-§7. Where SPEC-0001..0005 and this file differ,
   §5.5 lists every known gap and which side owes the change. Do not invent accepted decisions. Open items are
@@ -101,7 +101,7 @@ agent_notes: >
 
 # ARCH-0001 — Authorization, local names, and artifact attestation
 
-**Status:** draft · **Version:** 0.4.0 · **Date:** 2026-09-15 · **Updated:** 2026-11-29  
+**Status:** draft · **Version:** 0.4.1 · **Date:** 2026-09-15 · **Updated:** 2026-11-29  
 **Canonical file:** `spec/ARCH-0001-authorization-attestation.md`  
 **Changelog:** `spec/ARCH-0001-CHANGELOG.md`
 
@@ -344,7 +344,7 @@ Logical types. Encoding is DEC-002, accepted as KSA-CBOR (`ADR-0004`). The right
 | `Principal` | `Key` \| `KeyId` \| `Name` \| `Threshold` \| `Group` | `kid`; name target (§7.2 type 7); threshold form of `trust` (§8.6), whose `community` field is `Group`'s form. *0.4.0: `Group` had no KSA form until this version (§5.5).* |
 | `Name` | `{ issuer: Principal, labels: [string, ...] }` — SDSI compound name | target type 7 `[7, kid, [+ label]]` (`SPEC-0002` 0.9.0 §7.2). A binding is an `attestation` with a naming-type attribute (`SPEC-0003` §6.4; `ARCH-0002` P6; TV-28…34), and `SPEC-0004` §5.3 resolves it (`ADR-0008`). The issuer is a kid |
 | `Threshold` | `{ k: int, n: int, members: [Principal, ...] \| Group }` with `1 ≤ k ≤ n`. For a list, `n = len(members)`; for a `Group`, `n` is the number of its members at the evaluation time, and `k > n` fails at evaluation (`threshold-not-met`), not at decoding | `trust` with `trusts: [2* kid]` or `community: kid`, and `threshold: k`; for `trusts`, `n` is the array length (§8.6). `trusts` MUST NOT repeat a kid (V8) |
-| `Group` | A **community** (0.4.0): `{ key: KeyId }`. Its members at time *t* are the keys that a steward of the community, or the community key itself, has enrolled **and** that have each accepted, both valid and unrevoked at *t* (R-M-13, R-M-14). No statement lists them. *Not* a label bound twice, which `SPEC-0004` §5.3.3 calls a group, and not a panel (`SPEC-0005`) | enrollment and acceptance are `attestation`s of base kind `member` (`SPEC-0003` §6.5); a steward is a `trust` by the community key about that `member` value; membership is derived by `SPEC-0004` §5.4 (`ADR-0009`, proposed) |
+| `Group` | A **community** (0.4.0): `{ key: KeyId }`. Its members at time *t* are the keys that a steward of the community, or the community key itself, has enrolled **and** that have each accepted, both valid and unrevoked at *t* (R-M-13, R-M-14). No statement lists them. *Not* a label bound twice, which `SPEC-0004` §5.3.3 calls a group, and not a panel (`SPEC-0005`) | enrollment and acceptance are `attestation`s of base kind `member` (`SPEC-0003` §6.5); a steward is a `trust` by the community key about that `member` value; membership is derived by `SPEC-0004` §5.4 (`ADR-0009`) |
 | `Tag` | Authorization scope; opaque at this layer except for defined intersection | `attribute-range` (§7.4). Its *within* relation is the type's base kind (`SPEC-0003` §6). DEC-004 still open |
 | `Validity` | `{ not_before?, not_after?, online_check? }` | `valid = { not-before, not-on-or-after, issued }` (§7.3); no online check |
 | `ArtifactId` | A subject, identified by **one of three modes** (R-M-11): `digest` for bytes in hand; `locator` for a subject with an external name (**non-authoritative**, a hint, never a definition); `description`, the canonical digest of a structured description, for subjects that cannot be hashed (a physical object, a work, an event, a role). Plus an `aliases` set binding several identifiers to one subject. At least one content digest is bound in every case (R-M-07) | target types 2 digest and 6 description (§7.2). **A locator is not a target:** type 5 was withdrawn in `SPEC-0002` 0.6.0 (mofn#144), and a locator travels as an attribute on a digest or description target. Aliases: no KSA form yet |
@@ -453,7 +453,7 @@ Priority: **M**ust / **S**hould / **C**ould. Open decisions do not silently sati
 | R-M-10 | S | Delegation SHALL be explicit and bounded on the delegation statement: absent means one hop with no onward delegation; present, it SHALL state an integer `depth` and MAY state an onward scope allow-list (`ranges`), key allow/exclude lists, and a validity cap. Each hop's scope SHALL be within the previous hop's, and a widening SHALL be reported as such, not intersected silently to empty. *0.2.0: was "an explicit boolean (or equivalent)". Rewritten to match `SPEC-0002` §8.6 and `SPEC-0004` §6.3 by decision on mofn#136 (`DL-0025`). **Stated limit:** RFC 2693 §4.1.3–§4.1.4 rejected integer depth because the right depth cannot be predicted ("one can always need to go one more level down, by creating a temporary signing key") and because depth does not bound the width of the delegation tree. Both points stand. Depth is therefore **not a security bound**: it limits what a relying party will follow, not what a key holder can do. Width is limited by `ranges` and the key lists, which SPKI did not have. OpenPGP trust-signature levels (RFC 9580 §5.2.3.21) are the deployed precedent.* |
 | R-M-11 | M | An `ArtifactId` SHALL support identification by content digest, by external locator, or by the canonical digest of a structured description. At least one content digest SHALL be bound in all cases, per R-M-07. A locator SHALL be treated as non-authoritative evidence about a subject, not as its definition. *Added 0.2.0 from the proposal. `SPEC-0002` §7.2 implements the modes as target 2 (digest), target 6 (description) and, for the locator, an attribute on either (0.6.0, mofn#144).* |
 | R-M-12 | — | *Relocated: native extension points are key-relative. Accepted as `ARCH-0002` P1 by `ADR-0001`; not restated here.* |
-| R-M-13 | M | A **community** (the form of `Group`) SHALL be identified by a key. Its members at an evaluation time SHALL be derived from signed statements valid at that time, and SHALL NOT be a list carried in any one statement. *Added 0.4.0 (`ADR-0009`, proposed). Extends R-M-02 and R-M-06.* |
+| R-M-13 | M | A **community** (the form of `Group`) SHALL be identified by a key. Its members at an evaluation time SHALL be derived from signed statements valid at that time, and SHALL NOT be a list carried in any one statement. *Added 0.4.0 (`ADR-0009`). Extends R-M-02 and R-M-06.* |
 | R-M-14 | M | A key SHALL be a member of a community only while **both** (a) an enrollment of it by the community key, or by a key the community key trusts about that community's membership, and (b) its own acceptance are valid and unrevoked. Revoking or letting either expire SHALL end membership. *Added 0.4.0. Membership by consent: no key is counted for a community it did not join.* |
 | R-M-15 | M | Trust about a community's membership (stewardship) SHALL confer the right to enroll and nothing else. A steward SHALL count toward a threshold only as a member, under R-M-14. *Added 0.4.0.* |
 | R-M-16 | S | A trust statement or anchor SHALL be able to trust *k* of a community's members about a scope. Members SHALL be counted as `SPEC-0004` §6.4 counts threshold members: distinct by `kid`, rotation-linked keys once, each only by its own statement. *Added 0.4.0. Extends R-M-06.* |
@@ -501,7 +501,7 @@ locator-only subjects, by `SPEC-0002` 0.6.0 (mofn#144, `DL-0030`); SDSI names,
 by `SPEC-0002` 0.9.0, `SPEC-0003` 0.2.0 and `SPEC-0004` 0.6.0 (mofn#143,
 `DL-0039`). The `Group` principal was closed in 0.4.0, by `SPEC-0002` 0.12.0,
 `SPEC-0003` 0.4.0 and `SPEC-0004` 0.8.0 (mofn#181, `DL-0053`), with its
-registry entries provisional until `ADR-0009` is accepted.
+registry entries provisional until `ADR-0009` was accepted (2026-11-29, 0.4.1).
 
 | Gap | ARCH-0001 | SPEC | Owed by | Issue |
 |---|---|---|---|---|
@@ -705,8 +705,8 @@ selected, ranked or withdrawn here.
   `threshold: 2` passes V8, since `SPEC-0002` has no distinctness rule and
   `SPEC-0004` §6.4 counts distinct kids. It fails closed; it goes to `SPEC-0002`
   with condition (5). *0.4.0: specified — `SPEC-0002` 0.12.0 §8.6 says
-  `trusts` MUST NOT repeat a kid, rejected at V8; vector N-14 is owed with the
-  engine change (T-095).*
+  `trusts` MUST NOT repeat a kid, rejected at V8; vector N-14 published with
+  wallet 0.12.0 (T-095, `DL-0059`).*
 
 ### DEC-003 — Issuer / subject identifiers on the wire
 

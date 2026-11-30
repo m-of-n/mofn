@@ -7,7 +7,7 @@ description: "How a key publishes what statements mean: hash-identified definiti
 type: specification
 category: security
 status: draft
-version: "0.4.0"
+version: "0.4.1"
 version_policy: "semver; MAJOR = any change to hashed bytes or evaluation results; MINOR = additive registry entries; PATCH = editorial"
 date: "2026-10-14"
 updated: "2026-11-29"
@@ -100,6 +100,9 @@ text (`DL-0057`). No hashed bytes or evaluation results change.
 until `ADR-0009` is accepted, and §6.5 specifies it (communities, mofn#181,
 `DL-0053`; `ARCH-0001` 0.4.0 R-M-13 to R-M-15). No published definition uses
 it, so no hashed bytes or evaluation results change. Additive, so MINOR.
+**0.4.1 (2026-11-29):** `ADR-0009` is accepted, so base kind 13 is registered
+and no longer provisional. SPEC-0002 Appendix A gains DV-6 `communities`, the
+first definition with a type of base kind `member` (`DL-0059`). PATCH.
 
 ---
 
@@ -309,7 +312,7 @@ same pattern.
 | 10 | **time** | a time (SPEC-0002 §4.4) | `[not-before, not-on-or-after]`, the first less than the second | nb ≤ v < noa | nb₁ ≥ nb₂ and noa₁ ≤ noa₂ |
 | 11 | **email** | an address, §6.3 | an array of patterns, §6.3, sorted bytewise, none within another | §6.3 | as dns-name |
 | 12 | **name** | a label, §5.2: one text matching `[a-z][a-z0-9-]{0,62}` | an array of distinct such labels, sorted bytewise | equal to an element, byte-exact | subset |
-| 13 | **member** *(provisional, `ADR-0009`)* | a kid, §6.5: the community's key | an array of distinct kids, sorted | equal to an element | subset |
+| 13 | **member** (`ADR-0009`) | a kid, §6.5: the community's key | an array of distinct kids, sorted | equal to an element | subset |
 
 ### 6.1 dns-name
 
@@ -418,8 +421,6 @@ the bindings make. A type of base kind text — DV-2's `name` — is not a namin
 type, whatever its label is.
 
 ### 6.5 member
-
-*Provisional until `ADR-0009` is accepted (0.4.0).*
 
 A type of base kind **member** is a **membership type**. Its value is a kid,
 and an attribute of a membership type in an `attestation` about `[1, P]` says

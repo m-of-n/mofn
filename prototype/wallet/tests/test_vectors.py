@@ -22,6 +22,9 @@ NEGATIVE = {
     "N-11": ("V7", "structure"),
     "N-12": ("V7", "structure"),
     "N-13": ("V7", "structure"),
+    "N-14": ("V8", "kind-rule"),
+    "N-15": ("V8", "kind-rule"),
+    "N-16": ("V8", "kind-rule"),
 }
 
 
