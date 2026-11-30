@@ -15,6 +15,30 @@ The wallet engine and its `mofn` command line, `prototype/wallet/` (#65, #127).
 Every release is a prototype: DEC-004 and DEC-005 are open; do not use real
 keys.
 
+## 0.13.0 — 2026-11-29
+
+Prototype: DEC-004 and DEC-005 are open; do not use real keys.
+
+**W-9 communities, in the command line and the desktop app** (mofn#181,
+`DL-0060`):
+
+- `mofn community create --as C` turns an owned persona into a community: it
+  publishes its own membership definition, signed.
+- `community appoint`, `enroll`, `accept`, `leave`, `remove` and `show`. Each
+  signs as an owned persona and keeps what it signs in the wallet. `show`
+  lists each community's stewards and members, who enrolled each, and why a
+  key is not a member.
+- `mofn check` also reads the wallet's **held** membership statements:
+  enrollments, acceptances, steward appointments and revocations
+  (SPEC-0004 §5.4 is over the statement set the evaluator holds).
+- The desktop app:
+  - W-8's *Communities* page is renamed **Contexts**.
+  - A new **Communities** page runs every community command as the active
+    identity, and lets members co-sign a delegation on identical terms.
+  - **Trust** can anchor *any k members of a community*.
+  - **Verify** shows members, who enrolled each, sets reached by a hop, and
+    co-issued edges.
+
 ## 0.12.0 — 2026-11-29
 
 Prototype: DEC-004 and DEC-005 are open; do not use real keys.

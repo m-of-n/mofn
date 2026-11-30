@@ -74,7 +74,7 @@ class Verify(Page):
         self.context.setCurrentText(cur if cur in offered else "default")
         self.as_.setText(me.label if me else "—")
         self.subline.setText(
-            f"Checked as {me.label}, in the community “{self.context.currentText()}”, "
+            f"Checked as {me.label}, in the context “{self.context.currentText()}”, "
             f"against the roots {me.label} accepted."
             if me
             else "Pick the statements you were handed and the file they are about."

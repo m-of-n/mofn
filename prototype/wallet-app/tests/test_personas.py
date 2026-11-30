@@ -6,7 +6,7 @@ One group per acceptance box on the issue:
 1. two personas in one wallet, with separate identity keys
 2. switching persona changes the signing key and the trust context
 3. each persona lists the tags it received, each with its verdict
-4. each persona lists its communities and their members
+4. each persona lists its contexts and their members
 5. nothing here decides DEC-004 / DEC-005
 """
 
@@ -146,24 +146,24 @@ def test_a_tag_from_a_stranger_has_no_local_vocabulary(two):
     assert two.session.received("work")[0].definition is not None
 
 
-# -------------------------------------- 4. communities and their members
+# -------------------------------------- 4. contexts and their members
 
 
-def test_communities_are_the_personas_contexts(two):
+def test_contexts_are_the_personas_contexts(two):
     s = two.session
     two.trust_alice()
-    found = [c for c in s.communities("me") if c.relies]
+    found = [c for c in s.context_views("me") if c.relies]
     assert [c.context for c in found] == ["default"]
     assert found[0].acts is None, "acting in a context is published, and nothing writes it"
-    assert [c for c in s.communities("work") if c.relies] == []
+    assert [c for c in s.context_views("work") if c.relies] == []
 
 
 def test_members_are_derived_from_anchors_not_declared(two):
     s = two.session  # `world` already knows Alice, and trusts her about nothing
-    before = s.community("default", "me").members
+    before = s.context_view("default", "me").members
     assert [m.name for m in before] == [], "no anchor, no member"
     two.trust_alice()
-    after = s.community("default", "me").members
+    after = s.context_view("default", "me").members
     by = {m.name: m for m in after}
     assert by["me"].role == "accepts anchors here" and by["me"].owned
     assert by["Alice"].role == "trusted" and not by["Alice"].owned
@@ -174,7 +174,7 @@ def test_a_known_key_with_no_anchor_is_not_a_member(two):
     s = two.session
     two.trust_alice()
     assert s.key_gen("other", "person", PASS).ok
-    names = [m.name for m in s.community("default", "me").members]
+    names = [m.name for m in s.context_view("default", "me").members]
     assert "other" not in names
 
 
@@ -217,7 +217,7 @@ def test_the_new_reads_run_only_check_and_never_name_an_encoding(two, monkeypatc
     two.tag("me", "work")
     t = s.received("work")[0]
     s.check([t.path], definition=VOCAB, subject_key="work", as_="me")
-    s.communities("me")
+    s.context_views("me")
     verbs = {a[a.index("--wallet") + 2] for a in seen}
     assert verbs <= {"check", "root", "key", "make"}, verbs
     assert not any("--codec" in a for a in seen)

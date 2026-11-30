@@ -51,6 +51,12 @@ class Trust(Page):
         self.depth = rows.row("May delegate", QSpinBox())
         self.depth.setRange(0, 5)
         self.depth.setSuffix(" levels")
+        # W-9: trust any k members of the community whose key this is (SPEC-0004 §4.2).
+        self.together = rows.row("As a community", QSpinBox())
+        self.together.setRange(0, 256)
+        self.together.setSpecialValueText("no — trust this key itself")
+        self.together.setPrefix("any ")
+        self.together.setSuffix(" of its members together")
         self.note = rows.row("Note", QLineEdit())
         self.note.setPlaceholderText("optional, for you")
         f.add(holder(rows))
@@ -136,6 +142,7 @@ class Trust(Page):
             self.app.session.root_add(
                 self.key.currentText(), me.label, self.vocab.text(), self.claim.currentText(),
                 values, self.depth.value(), self.context.currentText() or "default", self.note.text().strip(),
+                threshold=self.together.value() or None,
             )
         )
         if r.ok:

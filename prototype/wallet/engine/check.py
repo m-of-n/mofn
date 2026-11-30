@@ -393,7 +393,8 @@ def _co_json(h, name) -> dict:
     """A co-issued edge (§6.4): the members whose identical trusts made it."""
     if not getattr(h, "co", ()):
         return {}
-    return {"co-issued-by": [name(s.says) for s in h.co], "statements": [s.digest.hex() for s in h.co]}
+    co = sorted(h.co, key=lambda s: name(s.says))
+    return {"co-issued-by": [name(s.says) for s in co], "statements": [s.digest.hex() for s in co]}
 
 
 def _member_node(m: Member, name) -> dict:
@@ -473,6 +474,7 @@ def run(
     lang: str | None = None,
     subject_key: bytes | None = None,
     wallet_definitions: list[bytes] = (),
+    wallet_statements: list = (),
 ) -> Answer:
     """`wallet_definitions`: the definitions a wallet holds. Those with a
     membership type (SPEC-0003 §6.5) are used to derive community members
@@ -499,10 +501,17 @@ def run(
     held = {d.id: d} if d and (not referenced or d.id in referenced) else {}
     attributed = {d.id} if d and define and define.key_in_store else set()
     membership = _membership_definitions(wallet_definitions)
-    members = [  # enrollments and acceptances (SPEC-0004 §5.4), and revocations of them
-        v for v in verified
-        if (v.kind == 4 and v.this and v.this[0] == 1 and _is_membership(v, membership)) or v.kind == 6
+    # SPEC-0004 §5.4 is over the statement set the evaluator holds: what was
+    # handed, and what this wallet already holds. Only membership is read from
+    # the wallet: enrollments, acceptances, steward appointments, revocations.
+    pool = {v.digest: v for v in [*wallet_statements, *verified]}
+    members = [
+        v for v in pool.values()
+        if (v.kind == 4 and v.this and v.this[0] == 1 and _is_membership(v, membership))
+        or (v.kind == 5 and v.this and _about_membership(v, membership))
+        or v.kind == 6
     ]
+    members = [v for v in members if v not in trusts]
 
     has = []
     for s in about:
@@ -711,6 +720,12 @@ def _membership_definitions(blobs) -> dict:
     return out
 
 
+def _about_membership(v, membership: dict) -> bool:
+    return any(
+        r[1][1] in membership and membership[r[1][1]].is_membership(r[1][2]) for r in v.body.get(1, [])
+    )
+
+
 def _is_membership(v, membership: dict) -> bool:
     return any(
         a[1][1] in membership and membership[a[1][1]].is_membership(a[1][2]) for a in v.body.get(1, [])
@@ -724,7 +739,7 @@ def _chain(anchor, path, labels) -> str:
         if h.th is not None:
             out.append(set_text(h.th, name))
         elif h.co:  # a co-issued edge (§6.4)
-            out.append(f"{name(h.key)} (trusted by {' and '.join(name(s.says) for s in h.co)} together)")
+            out.append(f"{name(h.key)} (trusted by {' and '.join(sorted(name(s.says) for s in h.co))} together)")
         else:
             out.append(name(h.key))
     return " → ".join(out)

@@ -42,8 +42,9 @@ Apple Silicon (arm64) only. macOS 13 or later.
 | Overview | what the wallet holds | — |
 | Personas | every persona this wallet is and knows: its identity key, the controller kind it claims, and the tags it received — each with its six-line verdict | `mofn key gen / key list`, `mofn check --subject-key … --as …` |
 | Keys | the keys you hold and know; import a key someone sent you; send yours | `mofn key list / import / export` |
-| Trust | the roots you trust; trust a key about one kind of claim | `mofn root add / list` |
-| Communities | the contexts (SPEC-0004 §4.1) the active persona relies in — this app calls them communities — their anchors, and the members derived from them | `mofn root list --as` |
+| Trust | the roots you trust; trust a key about one kind of claim, or **any k members of a community** together | `mofn root add [--threshold K] / list` |
+| Contexts | the contexts (SPEC-0004 §4.1) the active persona relies in, their anchors, and the keys derived from them (W-8 called this page Communities) | `mofn root list --as` |
+| Communities | communities (`ADR-0009`): make your identity one, appoint a steward, enroll, accept, leave, remove; **delegate as the community** by co-signing a trust on identical terms | `mofn community create / appoint / enroll / accept / leave / remove / show`, `mofn delegate` |
 | Sign | sign one statement about one file, as your identity | `mofn make` |
 | Delegate | pass on part of what the active persona may say to another key, for a number of days, and list the delegations it gave and received. A delegation counts only if a root you trust lets you delegate; Verify decides. Its expiry is how it ends | `mofn delegate` |
 | Verify | the verdict: authorization, the five other checks, the subject, the signer, standing — computed **as the active persona** | `mofn check --as … --format json` |
@@ -54,15 +55,25 @@ The first wallet is `~/Projects/wallet/mofn` (or `$MOFN_WALLET`). The wallet
 menu at the foot of the sidebar opens or creates others. The sidebar folds to
 icons with the button at the top left; the theme is Light, System or Dark.
 
-**Personas and communities.** One wallet holds several personas, each with its
+**Personas and contexts.** One wallet holds several personas, each with its
 own identity key: two personas are unlinkable only if they share no key and no
 statement links them (SPEC-0001 §3.1), so *+ New identity* makes a whole new
 key. Switching the active persona in the sidebar changes the key that signs
 **and** the anchors that decide a verdict — `check --as` uses only that
-persona's. A **community** is this app's word for a SPEC-0004 **context**: a
-wallet-local scope with its own trust anchors. It is not a term in the
-specification, and the page says so. A context has no roster, so its members
-are *derived* from the anchors you accepted in it, never declared.
+persona's. A **context** (SPEC-0004 §4.1) is a wallet-local scope with its
+own trust anchors. A context has no roster, so the keys shown in it are
+*derived* from the anchors you accepted in it, never declared. W-8 called
+contexts "communities"; since `ADR-0009` that word means something else.
+
+**Communities** (W-9, mofn#181). A community is a key. It appoints a
+*steward*, who may enroll members and do nothing else. A persona is a member
+once a steward has enrolled it **and** it has accepted (SPEC-0004 §5.4).
+Trust any *k* members together on the Trust page. The verdict names who
+counted, who did not, and who enrolled each. Members delegate together by
+each signing a trust to one key on identical terms: *k* of them are one
+co-issued edge (§6.4). `mofn check`, and so Verify, reads membership from the
+statements this wallet holds, so membership statements need not be handed
+over one by one.
 
 A **tag** a persona received is a statement whose subject is its identity key
 (`this = [1, kid]`). The engine gained `make/check --subject-key` for W-8;
@@ -105,8 +116,9 @@ pyinstaller --clean --noconfirm mofn-wallet.spec    # dist/m-of-n Wallet.app
 | `mofn_app/verdict.py` | one renderer for the CLI's verdict JSON, shared by Verify and Personas |
 | `mofn_app/widgets.py` | cards, rows, file field, toggle, the Standing timeline |
 | `mofn_app/theme.py` | graphite dark and light tokens, the stylesheet, icons |
-| `tests/` | `test_core.py` (app = CLI), `test_personas.py` (W-8, by acceptance box), `test_ui.py` (the window) |
+| `tests/` | `test_core.py` (app = CLI), `test_personas.py` (W-8, by acceptance box), `test_communities.py` (W-9: app = CLI for community cases, and the page), `test_ui.py` (the window) |
 
 It reimplements no cryptography, encoding or reduction. Decisions:
 `DECISIONS-0001` item 28 (amended 2026-11-17), `PLAN-0004` §4–§5, `DL-0050`;
-several personas, received tags and communities are W-8 (#180, `DL-0054`).
+several personas, received tags and contexts are W-8 (#180, `DL-0054`);
+communities are W-9 (#181, `DL-0059`, `DL-0060`).

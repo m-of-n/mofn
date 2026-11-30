@@ -237,6 +237,26 @@ class Rail(QWidget):
         p.drawPixmap(8, 8, theme.pixmap(self.kind, self.colour, 14))
 
 
+def root_text(c: dict) -> str:
+    """A root row's words: one key, k of listed keys, or k members of a
+    community, and for a member who enrolled it (ARCH-0001 R-O-08)."""
+    t = c.get("threshold")
+    if t and t.get("community"):
+        n = f" of {t['n']}" if t.get("n") is not None else ""
+        return (f"any {t['k']}{n} members of {t['community']} together · accepted by {c['accepted-by']}"
+                + (f" · {enrolled_text(c)}" if c.get("enrolled-by") else ""))
+    if t:
+        return f"any {t['k']} of {t['n']} keys together · accepted by {c['accepted-by']}"
+    return f"trusted by you · accepted by {c['accepted-by']} ({c['anchor']})"
+
+
+def enrolled_text(c: dict) -> str:
+    by = c.get("enrolled-by")
+    if not by:
+        return "a member"
+    return "member · enrolled by itself" if by == c.get("key") else f"member · enrolled by {by}"
+
+
 class Chain(QWidget):
     """Standing as timeline rows (mockup option A): root, each delegation,
     and the signer, top to bottom, each with what the engine said of it."""
@@ -252,13 +272,15 @@ class Chain(QWidget):
         rows = []
         for i, c in enumerate(chain):
             if c["role"] == "root":
-                t = c.get("threshold")
-                what = (
-                    f"any {t['k']} of {t['n']} keys together · accepted by {c['accepted-by']}"
-                    if t
-                    else f"trusted by you · accepted by {c['accepted-by']} ({c['anchor']})"
-                )
-                rows.append(("trust", tokens["root"], c["key"], "root", what, ""))
+                rows.append(("trust", tokens["root"], c["key"], "root", root_text(c), ""))
+            elif c["role"] == "member":  # a member of a set reached by a hop (SPEC-0004 §6.4)
+                rows.append(("person", tokens["acc"], c["key"], "member", enrolled_text(c), ""))
+            elif c.get("set"):
+                rows.append(("communities", tokens["acc"], c["key"], "together",
+                             "given standing together by the key above", ""))
+            elif c.get("co-issued-by"):
+                rows.append(("person", tokens["acc"], c["key"], "delegate",
+                             f"given standing by {' and '.join(c['co-issued-by'])} together", ""))
             else:
                 rows.append(("person", tokens["acc"], c["key"], "delegate", "given standing by the key above", ""))
         last_key = chain[-1]["key"] if chain else None

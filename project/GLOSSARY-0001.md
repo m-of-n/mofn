@@ -7,7 +7,7 @@ description: "Precise senses for the project's overloaded vocabulary. Written be
 type: reference
 category: process
 status: draft
-version: "0.4.0"
+version: "0.4.1"
 version_policy: "semver; MINOR = terms added"
 date: "2026-09-22"
 updated: "2026-11-29"
@@ -62,6 +62,7 @@ counted four live senses. The decision maker chose *community* for the new one
 | **name group**: two bindings of one label, so a name denotes both keys (SDSI, RFC 2693 §6) | `SPEC-0004` §5.3.3, `ADR-0008` | **group**, only as "a name's group" |
 | **panel**: a set of keys that may speak on a topic | `GLOSSARY` below, `SPEC-0005` §4 | **panel** |
 | **`Group` principal** | `ARCH-0001` §4.1 since v0.1.0 | **`Group`**, the model type; its KSA form is a community |
+| *(was)* **community**: the W-8 desktop app's word for a SPEC-0004 context | `prototype/wallet-app` 0.11 (W-8) | **context**: the page is renamed *Contexts* in wallet 0.13.0 (W-9, `DL-0060`) |
 
 ### `persona` — resolved 2026-10-14 by writing *archetype* for the template sense ✅
 

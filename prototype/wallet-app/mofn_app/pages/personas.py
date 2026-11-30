@@ -52,7 +52,7 @@ class Personas(Page):
         self.head.addWidget(new)
 
         mine = self.add(Card("Your personas — you hold these keys"))
-        self.mine = _table(["", "NAME", "CONTROLLER", "FINGERPRINT", "TAGS", "COMMUNITIES"])
+        self.mine = _table(["", "NAME", "CONTROLLER", "FINGERPRINT", "TAGS", "CONTEXTS"])
         mine.add(self.mine)
         self.acts = QWidget()
         self.acts_row = QHBoxLayout(self.acts)
@@ -128,7 +128,7 @@ class Personas(Page):
                 f"{p.controller} · self-claimed" if p.controller else "—",
                 core.fingerprint(p.kid),
                 str(len(s.received(p.label or ""))),
-                ", ".join(c.context for c in s.communities(p.label) if c.relies) or "none",
+                ", ".join(c.context for c in s.context_views(p.label) if c.relies) or "none",
             ]
             for j, v in enumerate(cells):
                 item = QTableWidgetItem(v)
