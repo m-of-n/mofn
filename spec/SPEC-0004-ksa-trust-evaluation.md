@@ -7,10 +7,10 @@ description: "How a relying party decides whether to believe a verified statemen
 type: specification
 category: security
 status: draft
-version: "0.7.0"
+version: "0.8.0"
 version_policy: "semver; MAJOR = any change to an evaluation result; MINOR = additive; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-11-25"
+updated: "2026-11-29"
 decision_makers:
   - role: sponsor
     id: paul-lambert
@@ -117,6 +117,29 @@ Appendix A gains E-23…E-25 over SPEC-0002 TV-45…47: an expired hop, a chain
 of two hops, and the same chain stopped by depth. §6.4 names the threshold
 `k`, as SPEC-0002 §8.6 and `ARCH-0001` §7 do. No rule or existing result
 changes; additive, so MINOR.
+**0.8.0 (2026-11-29):** communities and threshold sets (mofn#181, `ADR-0009`
+proposed, `DL-0053`; `ARCH-0001` 0.4.0).
+- §4.2: an anchor may trust `k` of a community.
+- §5.4 (new): membership.
+- §6.1, §6.2 and §6.4: the **set state**. A threshold anchor or threshold
+  trust statement covers an ask when `k` members each attest, and is followed
+  onward by a **co-issued edge** when `k` members each trust one key on
+  identical terms, with no nesting.
+- §6.4: the five questions 0.6.2 left open are answered:
+  - (1) a member counts only by its own statement;
+  - (2) collapse only, so a successor does not stand in for its predecessor;
+  - (3) SPEC-0002 V8 rejects a repeated kid;
+  - (4) the set state above;
+  - (5) only `attestation` counts.
+- §6.5: at most 256 members per community.
+- §10.4: the authorization line names who counted, who did not, and who
+  enrolled each.
+- §11.9 (new): communities.
+- §14.2: `not-a-member`, provisional.
+
+The engine already reads (1), (2) and (5) this way (E-11…E-19), so no published
+result changes. Additive, so MINOR. Vectors G-1…G-9 come with the engine
+(T-095).
 
 ---
 
@@ -183,14 +206,15 @@ one context gains nothing in another.
 
 ### 4.2 Anchors
 
-An anchor states that, in this context, a key — or a threshold set of keys — is
-trusted about a scope.
+An anchor states that, in this context, a key — or a threshold set of keys, or
+`k` of a community's members (§5.4) — is trusted about a scope.
 
 ```
 anchor = {
   context:       local context id,
   source:        local | statement(statement-digest),
-  trusts:        kid | name | { keys: [2* kid], threshold: uint },   ; name: §5.3
+  trusts:        kid | name | { keys: [2* kid], threshold: uint }    ; name: §5.3
+                 | { community: kid, threshold: uint },           ; §5.4, 0.8.0
   about:         [+ attribute-range],
   ? may-delegate: delegation-constraints,       ; SPEC-0002 §8.6
   accepted-by:   kid,                           ; an owned persona, §4.4
@@ -359,6 +383,51 @@ naming-type attribute has no effect in this version.
 TV-13 under DV-2 is **not** a binding: DV-2's `name` has base kind text. The
 bindings in SPEC-0002 Appendix A are TV-28…34, under DV-4.
 
+A **community** (§5.4) is not a name, and a name group (§5.3.3) is not a
+community. A name's members are whoever its issuer binds. A community's
+members must each have accepted, so no key is a member against its will.
+
+### 5.4 Communities
+
+*0.8.0; `ADR-0009` (proposed). A community is the form of `ARCH-0001`'s
+`Group` principal.*
+
+A key `P` is a **member** of the community `C` at time `t` if and only if the
+statement set holds both of the following:
+
+1. **An enrollment.** An `attestation` `e` with `e.this = [1, P]` that assigns
+   an attribute of base kind `member` (SPEC-0003 §6.5) with value `C`. It must
+   be valid at `t` and not revoked (§7.1). Its speaker must be either `C`
+   itself, or a **steward**: a key `S` for which some `trust` `a` satisfies all
+   of these:
+   - `a.says = C` and `a.this = [1, S]`;
+   - `a` is valid at `t` and not revoked;
+   - `e`'s attribute lies within one of `a.about`'s ranges (§6.3 item 4).
+2. **An acceptance.** An `attestation` `c` with `c.says = P` and
+   `c.this = [1, P]`, valid at `t` and not revoked, that assigns an attribute
+   of base kind `member` with value `C`.
+
+Both are required, and neither has to come first. Some consequences:
+- **Only direct appointments count.** A stewardship's `may-delegate` is
+  ignored, so a steward cannot appoint stewards.
+- **Anchors don't matter.** Membership does not depend on the relying party's
+  anchors, just as name bindings don't (§5.3.1). Whether `C` counts for
+  anything is trust evaluation.
+- **Stewardship is not membership.** A steward is a member only if it is
+  enrolled and has accepted, like any other key.
+- **Leaving.** A member leaves by revoking its acceptance. A steward removes a
+  member by revoking the enrollment. `C` retires a steward by revoking the
+  appointment, and the enrollments that steward made then stop counting.
+
+The members of `C` at `t`, written `members(C, t)`, are the keys satisfying
+both conditions, with keys that a rotation links (§7.2) counted once. A
+successor that is not itself a member does not count for its predecessor.
+
+A key that has only one of the two statements is **not a member**. Where such
+a key's statement is offered toward a threshold, the reason is `not-a-member`,
+and the sentence says which half is missing ("enrolled by S, not accepted";
+"left: acceptance revoked"; "enrolled by a key C did not appoint").
+
 ## 6. Delegation paths
 
 ### 6.1 State
@@ -371,11 +440,28 @@ Walking a path, an evaluator holds, for the current key `K`:
 - `allow`, `exclude`: the accumulated key constraints;
 - `visited`: the keys already on the path.
 
+A threshold anchor or threshold trust statement produces a **set state** in
+place of a key state (0.8.0). It holds:
+- `members`: the listed kids, or `members(C, t)` for a community (§5.4);
+- `k`: the threshold;
+- `scope`, `deleg`, `cap`, `allow`, `exclude` and `visited`, as above.
+
+§6.4 says what is done from it.
+
 ### 6.2 Starting a path
 
 For an anchor trusting a name, resolve it (§5.3). Each key `A` in the result
 starts a path of its own, as below. A name that is unresolved starts none, and
 the reason is its §5.3.4 code.
+
+For a threshold anchor (`keys` or `community`), the set state of §6.1 starts
+with:
+- `scope = about`;
+- `deleg = may-delegate`;
+- `cap` as below;
+- `allow` = all keys;
+- `exclude = ∅`;
+- `visited = ∅`.
 
 For an anchor trusting key `A` (not a threshold set): `K = A`, `scope = about`,
 `deleg = may-delegate` (none if absent), `cap` = the anchor's `not-on-or-after`
@@ -426,20 +512,48 @@ partial or repaired version of it is.
 ### 6.4 Thresholds
 
 A threshold anchor or threshold trust statement trusts a set `M` of keys with
-threshold `k` about a scope (SPEC-0002 §8.6). A statement is **covered through the threshold**
-when `k` distinct members of `M`, each reached as the start of a sub-path with
-that scope, have each made a statement that covers the ask (§10.3) with **the
-same target, type and value**. Delegation onward from a threshold set requires
-`k` distinct members each to have issued a trust statement to the same key with
-identical `about` and `may-delegate`; the resulting edge is followed as one.
+threshold `k` about a scope (SPEC-0002 §8.6). `M` is the listed kids, or
+`members(C, t)` for a community (§5.4). A threshold trust statement followed
+under §6.3 items 2 to 6 produces a set state (§6.1); item 1 does not apply to
+it. Its `scope`, `deleg` and `cap` are computed as in §6.3's table. From a set
+state:
 
-Distinctness is by kid. Keys that a rotation (§7.2) links count as one member.
-A threshold's members are kids, never names (§5.3.6).
+- **Coverage.** A statement is **covered through the threshold** when `k`
+  distinct members of `M` have each made an `attestation` that covers the ask
+  (§10.3), with **the same target, type and value**, each within `scope` and
+  each valid before `cap`. A member counts **only by its own statement**: a key
+  a member delegates to does not count for it. Only `attestation` counts;
+  `review` and `approve` count only through a process (SPEC-0005).
+- **The co-issued edge.** An edge to key `K′` is followed, as one edge, when:
+  - `k` distinct members of `M` have each issued a `trust` with
+    `this = [1, K′]` and **identical** `about` and `may-delegate`;
+  - that common content satisfies §6.3 items 3 to 6 against the set state;
+  - `K′ ∉ visited`.
+
+  The new key state takes `scope` and `deleg` from the common content. Its
+  `cap` is the earliest of `cap` and the `k` statements' bounds. The members
+  are not added to `visited`.
+- **No nesting.** A co-issued trust whose own form is a threshold is not
+  followed.
+- **Not met.** When fewer than `k` members agree, the reason is
+  `threshold-not-met`. The verdict names the members that counted and those
+  that did not (§10.4).
+
+Distinctness is by kid. Keys that a rotation (§7.2) links count as one member,
+and a successor that is not itself in `M` does not count for its predecessor.
+A threshold's members are kids or one community, never names (§5.3.6).
+
+*0.8.0: this answers the five questions 0.6.2 left open, in the narrow reading
+the engine already took (`DL-0042`). (1) "Reached as the start of a sub-path"
+meant zero hops, and the clause is removed. (2) Linked keys collapse, and there
+is no stand-in. (3) SPEC-0002 V8 rejects a repeated kid. (4) The set state and
+the co-issued edge. (5) Only `attestation` counts.*
 
 ### 6.5 Bounds
 
 An evaluator MUST NOT follow a path longer than 16 edges, and MAY impose lower
-bounds and a bound on the total work of one evaluation. Exceeding a bound yields
+bounds and a bound on the total work of one evaluation. An evaluator MUST NOT
+derive more than 256 members for one community (§5.4). Exceeding a bound yields
 the answer **no** with reason `work-bound`, never a partial **yes**.
 
 ## 7. Revocation and rotation
@@ -608,6 +722,12 @@ relying party does not read the pass as a template that was met.
 > carries no requirement. The vacuous pass was chosen in DL-0016 and DL-0020
 > (A1), and Appendix A prints it.
 
+Where a threshold is not met, the authorization line MUST name the members
+that counted and those that did not. For a community, it MUST also name who
+enrolled each member, and say so where a steward enrolled itself
+(`ARCH-0001` R-O-08). A key offered as a member that is not one is named with
+its `not-a-member` sentence (§5.4).
+
 A key reached through a name MAY also be shown by that name, its issuer
 rendered under SPEC-0001 §7.3: *Dave, as your builder*. The name is a pointer to
 the key, not the key. Where a name is unresolved, the `names` line fails, and
@@ -674,6 +794,26 @@ attacker holding an issuer's key, can add a member to every name that passes
 through that namespace. The defences are the same as for trust: revocation of
 the binding, short validity, and marking a key compromised (§7.2).
 
+### 11.9 Communities
+
+- **Sybil members.** A steward can enroll keys it controls, and each will
+  accept. Consent (§5.4) stops a steward from counting a key against its will,
+  but not from creating keys. As for SPEC-0005 §4.3, it is the steward's
+  responsibility that a community's keys belong to distinct people. §10.4
+  makes this visible: the verdict says who enrolled each counted member.
+  Defences:
+  - `C` revokes the steward;
+  - enrollments expire quickly (a wallet SHOULD default to 30 days);
+  - a future steward threshold.
+- **A stolen steward key** can enroll keys. It cannot add a vote for itself
+  without its own enrollment and acceptance, and the verdict shows those.
+- **A stolen community key** can appoint stewards. A community key SHOULD be
+  held as an identity key, offline where possible (`ARCH-0003` §3.2).
+- **Freshness.** Leaving takes effect only where the evaluator holds the
+  revocation (§7.1, §11.3).
+- **A content key, if one is added (mofn#197), gives no standing**
+  (`ARCH-0001` R-O-07).
+
 ## 12. Privacy considerations
 
 Anchors reveal whom a relying party trusts and are kept local by default — as
@@ -702,7 +842,8 @@ remote, in which case the evaluator learns the subject and what was asked.
 `revoked`, `no-path`, `widening`, `depth`, `key-excluded`, `key-not-allowed`,
 `threshold-not-met`, `rotated-out`, `compromised`, `work-bound`,
 `process-not-met`, `definition-unobtainable`, `definition-non-conforming`,
-`unattributed-definition`, `name-unresolved`, `name-foreign`, `name-cycle`.
+`unattributed-definition`, `name-unresolved`, `name-foreign`, `name-cycle`,
+`not-a-member` (0.8.0, provisional until `ADR-0009` is accepted).
 
 ---
 

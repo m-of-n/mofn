@@ -16,6 +16,7 @@ nav:
           - "ADR-0006 DEC-001 slug": architecture/ADR-0006-dec-001-slug.md
           - "ADR-0007 DEC-007 rendering": architecture/ADR-0007-dec-007-predicate-rendering.md
           - "ADR-0008 SDSI names": architecture/ADR-0008-sdsi-names.md
+          - "ADR-0009 communities": architecture/ADR-0009-communities.md
       - "Specifications":
           - "SPEC-0001 KSA Architecture": architecture/SPEC-0001-ksa-architecture.md
           - "SPEC-0002 KSA Core": architecture/SPEC-0002-ksa-core.md

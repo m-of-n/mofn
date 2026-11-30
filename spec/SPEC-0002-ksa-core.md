@@ -7,10 +7,10 @@ description: "The KSA statement: its data model, deterministic encoding, signed 
 type: specification
 category: security
 status: draft
-version: "0.11.0"
+version: "0.12.0"
 version_policy: "semver; MAJOR = any change to signed or hashed bytes; MINOR = additive registry entries or requirements; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-11-25"
+updated: "2026-11-29"
 decision_makers:
   - role: sponsor
     id: paul-lambert
@@ -131,6 +131,17 @@ E-25 (the same chain without onward delegation, `depth`) complete E-1…E-4.
 unchanged. The vectors block is regenerated whole, which also drops a
 duplicated threshold-evaluations table. Every existing vector is
 byte-identical and keeps its result. Additive, so MINOR.
+
+**0.12.0 (2026-11-29):** communities (mofn#181, `ADR-0009` proposed,
+`DL-0053`). §8.6's threshold form gains `community` (key 5), a kid that takes
+the place of `trusts` and requires `threshold` (`ARCH-0001` 0.4.0 §4.1,
+R-M-16). V8 rejects a `trust` carrying both `trusts` and `community`, and one
+whose `trusts` repeats a kid, which closes the item `ARCH-0001` §7 `DEC-002`
+recorded as owed. Negative vectors N-14 and N-15 are generated with the
+engine change (T-095), not written by hand. No existing vector's bytes or
+result change. A statement with a repeated kid, which no vector uses, is now
+invalid; this is numbered MINOR on the precedent of `SPEC-0003` 0.3.0. The
+field key is provisional until `ADR-0009` is accepted.
 
 Nothing in this draft is final until its version leaves `0.x`.
 
@@ -603,7 +614,8 @@ evaluation, where the definition is available.
 ```
 body = { 1 about: [+ attribute-range],
          ? 2 may-delegate: delegation-constraints,
-         ? 3 trusts: [2* kid], ? 4 threshold: uint }
+         ? 3 trusts: [2* kid], ? 4 threshold: uint,
+         ? 5 community: kid }                 ; provisional, ADR-0009
 delegation-constraints = { ? 1 depth: uint, ? 2 ranges: [+ attribute-range],
                            ? 3 allow-keys: [+ kid], ? 4 exclude-keys: [+ kid],
                            ? 5 not-on-or-after: time }
@@ -616,8 +628,16 @@ the speaker delegates the choice of key to the name's issuer. In the
 **threshold form**, `this` is absent, `trusts` lists two or more keys, and
 `threshold` is an integer `k` with 1 ≤ k ≤ n, where `n` is the number of keys
 (`ARCH-0001` §7's letters): the trust is extended to any `k` of them acting
-together (SPEC-0004 §6.4). Otherwise `this`
-MUST be present and `trusts` and `threshold` MUST be absent.
+together (SPEC-0004 §6.4). `trusts` MUST NOT list a kid twice. In the
+**community form** (0.12.0), `this` is absent, `community` is the kid of a
+community (`ARCH-0001` §4.1), and `threshold` is an integer `k ≥ 1`: the trust
+is extended to any `k` of that community's members at the evaluation time,
+acting together (SPEC-0004 §5.4, §6.4). `n` is not on the wire, so `k` greater
+than the number of members is a failure at evaluation (`threshold-not-met`),
+not here. A `trust` MUST NOT carry both `trusts` and `community`, and
+`community` without `threshold` is not a form. Otherwise `this` MUST be present
+and `trusts`, `community` and `threshold` MUST be absent. A 1-of-*n* trust to a
+community is written `threshold: 1`, never by omission.
 
 `about` MUST NOT be empty: unlimited trust is written as an attribute range with
 no `range` for each type concerned. Without `may-delegate`, trust is **one hop**:
@@ -708,7 +728,7 @@ fails.
 | **V5** canonical | decode `tbs` with the validating decoder of §4.3 | invalid `encoding` |
 | **V6** agreement | the decoded `suite` and `says` equal the envelope's | invalid `envelope-mismatch` |
 | **V7** structure | the statement and every map in it conform to §7 and §8 and Appendix B: closed maps, registered kind, required fields present, `this` as the kind requires, every `type-ref` carries a `definition` | invalid `structure` |
-| **V8** kind rules | the kind-specific checks of §8 that need only this statement (e.g. `key-publish`: `kid(body.key) = says`; `rotate`: `this ≠ [1, says]`; `trust`: target and threshold form) | invalid `kind-rule` |
+| **V8** kind rules | the kind-specific checks of §8 that need only this statement (e.g. `key-publish`: `kid(body.key) = says`; `rotate`: `this ≠ [1, says]`; `trust`: target, threshold and community forms, and no kid repeated in `trusts`) | invalid `kind-rule` |
 | **V9** result | the statement is **verified**; its digest is SHA-256(`tbs`) | — |
 
 Checks that need other statements, definitions or time — revocation, validity
@@ -2154,7 +2174,7 @@ self-body        = { ? 1 => public-key, ? 2 => tstr, ? 3 => [+ uint], ? 4 => tim
 speaks-body      = { 1 => [+ definition-id] }
 attestation-body = { 1 => [+ attribute], ? 3 => type-ref }        ; 3: template
 trust-body       = { 1 => [+ attribute-range], ? 2 => delegation-constraints,
-                     ? 3 => [2* kid], ? 4 => uint }
+                     ? 3 => [2* kid], ? 4 => uint, ? 5 => kid }   ; 5: community, provisional
 delegation-constraints = { ? 1 => uint, ? 2 => [+ attribute-range],
                            ? 3 => [+ kid], ? 4 => [+ kid], ? 5 => time }
 revoke-body      = { 1 => digest }

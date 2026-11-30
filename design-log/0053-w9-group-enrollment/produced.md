@@ -60,3 +60,37 @@ choices itself, and each is **flagged for review** in `review.md`:
 6. Gap 1 made normative as **zero hops** (the narrow reading).
 7. Gap 2 kept as **collapse only**.
 8. A group size bound of **256**, and a **30-day** default membership validity.
+
+## proposed.2 (2026-11-26)
+
+`spec/ARCH-0001-PROPOSAL-v0.4.0.md` revised under the human's review
+(`review.md`, Round 2). `status: proposed` and `reviewed: false` are kept;
+`reviewers` names the human.
+
+- **Review status table** added after the introduction: the eight choices
+  and what the reviewer said about each.
+- **§4.1, §4.4:** target type 8 withdrawn. A group is named by a `group` field
+  that takes the place of `trusts` in the threshold form of `trust`, as the
+  anchor already does. `trusts` with `group`, or `group` without `threshold`,
+  is rejected at V8 (new negative vector N-15).
+- **§2, §4.2, §6:** enrollment and acceptance may come in either order.
+- **§3, §7, §8, §9:** Part B (group content key) deferred to its own issue.
+  R-O-09, K-1 and K-2 go with it. R-O-07 stays, tested by G-1 to G-9
+  being evaluated with no content key.
+- **§10:** rebased onto `ARCH-0001` v0.3.4. Dependency on mofn#195 (which
+  reopens `ADR-0002` P3 and P6) recorded: the fold waits for it.
+- **§11:** revision line.
+
+## The fold (2026-11-29)
+
+| File | Change |
+|---|---|
+| `spec/ADR-0009-communities.md` | **new**, `status: proposed`. Seven decisions, each with what was rejected |
+| `spec/ARCH-0001-authorization-attestation.md` | 0.4.0. §4.1: `Principal`, `Threshold`, new `Group` row (the community). R-M-13…R-M-16, R-O-07, R-O-08. §5.5 `Group` row closed. `DEC-002`'s owed item specified |
+| `spec/ARCH-0001-CHANGELOG.md` | 0.4.0 entry |
+| `spec/SPEC-0002-ksa-core.md` | 0.12.0. §8.6 community form (key 5, provisional), no repeated kid in `trusts`; V8; Appendix B CDDL |
+| `spec/SPEC-0003-ksa-definitions.md` | 0.4.0. Base kind 13 `member` (provisional), new §6.5 |
+| `spec/SPEC-0004-ksa-trust-evaluation.md` | 0.8.0. §4.2 anchor form; §5.4 communities; §6.1, §6.2, §6.4 set state and co-issued edge; §6.5 bound of 256; §10.4 naming rule; §11.9; §14.2 `not-a-member` (provisional) |
+| `spec/ARCH-0001-PROPOSAL-v0.4.0.md` | proposed.3, `status: superseded`, P6 citation dropped |
+| `project/GLOSSARY-0001.md` | 0.4.0, `group` collision resolved as *community* |
+| `project/BACKLOG-0001.md` | 0.18.0, T-095 unblocked, W-9 row |
