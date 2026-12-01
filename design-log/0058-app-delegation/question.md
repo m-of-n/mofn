@@ -7,7 +7,7 @@ date: "2026-11-29"
 model: "claude-opus-5-5"
 human: ndewedo-newbury
 outcome: "prototype/wallet-app/: pages/delegate.py, core.delegate / core.delegations, mofn_app/learn/7-delegation.md, tests/test_delegate.py; BACKLOG-0001 0.19.0 W-10 row. No engine, spec or vector change."
-status: open
+status: complete
 ---
 
 # DL-0058 — question

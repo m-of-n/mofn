@@ -8,8 +8,9 @@ date: "2026-11-29"
 # DL-0058 — review
 
 **Human decisions** (ndewedo-newbury, 2026-11-29, in the session): owner of
-#198. Delegation goes on **its own page**. **Verdict on the code:** pending
-(PR review).
+#198. Delegation goes on **its own page**. **Verdict on the code:** accepted — #200
+approved by davidhsiaotw and merged 2026-11-30 (`67bba8d`), unchanged from
+what `produced.md` describes.
 
 ## What was rejected, and why
 
