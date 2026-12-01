@@ -49,6 +49,7 @@ from pathlib import Path
 
 from engine import (
     check as checking,
+    communities as comm,
     definition as defs,
     envelope as env,
     ksatime,
@@ -87,6 +88,9 @@ COMMANDS = [
     ("root add KEY --threshold K ...", "trust any K members of the community whose key is KEY"),
     ("root list", "print your anchors in words"),
     ("make --as LABEL --subject FILE", "make and sign one attestation"),
+    ("community create --as LABEL", "make a persona a community: it, or its steward, enrolls members"),
+    ("community enroll KEY ...", "as a steward, enroll a key; it is a member once it accepts"),
+    ("community show", "every community here, its stewards and its members"),
     ("delegate KEY --as YOU ...", "let another key say what you may, for a few days"),
     ("check STMT... --artifact FILE", "check the statements you were handed"),
     ("show FILE", "print a statement or definition, decoded"),
@@ -429,6 +433,207 @@ def anchor_line_scope(about: list[dict]) -> str:
     )
 
 
+# ---------------------------------------------------------------- communities
+# SPEC-0004 §5.4, ADR-0009 (W-9, mofn#181). A community is a key C. C appoints
+# a steward; the steward enrolls; the member accepts; membership needs both.
+# Every command signs as an owned persona and stores what it signs in the
+# wallet, where `check` reads membership from.
+
+
+def held_statements(w: Wallet) -> list:
+    """Every statement this wallet holds that verifies against its keys."""
+    keystore, out = w.keystore(), []
+    for f in sorted((w.root / "statements").glob("*")):
+        codec = CODECS["review-yaml"] if f.name.endswith(".yaml") else CODECS[DEFAULT]
+        try:
+            out.append(verify(codec.load(f.read_bytes()), keystore))
+        except (EncodingError, Rejected, StructureError, ValueError, OSError):
+            continue
+    return list({v.digest: v for v in out}.values())
+
+
+def wallet_definitions(w: Wallet) -> dict:
+    out = {}
+    for f in sorted((w.root / "definitions").glob("*.def")):
+        try:
+            d = defs.load(f.read_bytes())
+        except DefinitionError:
+            continue
+        out[d.id] = d
+    return out
+
+
+def _membership(w: Wallet, community: bytes):
+    d = comm.membership_definition(community, wallet_definitions(w).values())
+    if d is None:
+        raise WalletError(
+            f"this wallet holds no membership definition for {render.key_name(community, w.labels())}: "
+            "the community makes one with `community create`"
+        )
+    return d
+
+
+def _sign_and_keep(w: Wallet, a, p, s: dict, what: str) -> None:
+    seed = w.unlock(p, unlock.passphrase(a.passphrase_stdin, given=a.given))
+    v = verify(signer.sign(seed, s), w.keystore())
+    w.put_statement(v.digest, v.envelope)
+    codec = CODECS[a.codec]
+    out = Path(a.out) if getattr(a, "out", None) else w.root / "statements" / f"{v.digest.hex()}{codec.suffix}"
+    out.write_bytes(codec.dump(v.envelope))
+    print(f"wrote {out}")
+    print(what)
+
+
+def _owned(w: Wallet, label: str):
+    p = w.find(label)
+    if not p.owned:
+        raise WalletError(f"{label} is not a persona this wallet owns")
+    return p
+
+
+def cmd_community_create(a):
+    """The persona `--as` becomes a community: it publishes its own
+    membership definition, signed (SPEC-0003 §6.5)."""
+    w = Wallet.open(locate(a.wallet))
+    c = _owned(w, a.as_)
+    body = comm.definition_body(c.kid)
+    d = defs.load(body)
+    w.put_definition(d.id, body)
+    now = ksatime.now()
+    _sign_and_keep(
+        w, a, c, statement.define(c.kid, d.id, d.name, d.version, now),
+        f"{render.key_name(c.kid, w.labels())} is a community: its members are the keys it, or a steward "
+        f"it appoints, enrolls and that accept (definition {d.id.hex()[:16]}…)",
+    )
+
+
+def cmd_community_appoint(a):
+    w = Wallet.open(locate(a.wallet))
+    c = _owned(w, a.as_)
+    d = _membership(w, c.kid)
+    s_kid = kid_of(w, a.steward)
+    now = ksatime.now()
+    s = statement.trust(
+        c.kid, [1, s_kid], [{1: d.type_ref(comm.MEMBER_LABEL), 3: [c.kid]}],
+        now, ksatime.add_days(now, a.valid_days), now,
+    )
+    labels = w.labels()
+    _sign_and_keep(w, a, c, s, f"{render.key_name(s_kid, labels)} is a steward of "
+                   f"{render.key_name(c.kid, labels)} for {a.valid_days} days: it may enroll members, and nothing else")
+
+
+def _member_statement(w: Wallet, a, signer_label: str, who: bytes, community: bytes, what: str):
+    p = _owned(w, signer_label)
+    d = _membership(w, community)
+    now = ksatime.now()
+    s = statement.attestation(
+        p.kid, [1, who], [{1: d.type_ref(comm.MEMBER_LABEL), 2: community}],
+        now, ksatime.add_days(now, a.valid_days), now,
+    )
+    _sign_and_keep(w, a, p, s, what)
+
+
+def cmd_community_enroll(a):
+    w = Wallet.open(locate(a.wallet))
+    c, who = kid_of(w, a.community), kid_of(w, a.member)
+    labels = w.labels()
+    _member_statement(w, a, a.as_, who, c, f"{render.key_name(w.find(a.as_).kid, labels)} enrolls "
+                      f"{render.key_name(who, labels)} in {render.key_name(c, labels)} for {a.valid_days} days; "
+                      "it is a member once it accepts")
+
+
+def cmd_community_accept(a):
+    w = Wallet.open(locate(a.wallet))
+    c, me = kid_of(w, a.community), w.find(a.as_).kid
+    labels = w.labels()
+    _member_statement(w, a, a.as_, me, c, f"{render.key_name(me, labels)} accepts membership of "
+                      f"{render.key_name(c, labels)} for {a.valid_days} days")
+
+
+def _revoke_all(w: Wallet, a, p, targets: list, what: str) -> None:
+    if not targets:
+        raise WalletError("there is nothing of yours to withdraw here")
+    now = ksatime.now()
+    for v in targets:
+        _sign_and_keep(w, a, p, statement.revoke(p.kid, v.digest, now, now), what)
+
+
+def _membership_by(w: Wallet, says: bytes, about: bytes, community: bytes) -> list:
+    ds = wallet_definitions(w)
+    return [
+        v for v in held_statements(w)
+        if v.kind == 4 and v.says == says and v.this == [1, about] and comm._memberships(v, ds, community)
+    ]
+
+
+def cmd_community_leave(a):
+    """Revoke your own acceptance: you leave at once wherever the revocation
+    is held (SPEC-0004 §5.4)."""
+    w = Wallet.open(locate(a.wallet))
+    p, c = _owned(w, a.as_), kid_of(w, a.community)
+    labels = w.labels()
+    _revoke_all(w, a, p, _membership_by(w, p.kid, p.kid, c),
+                f"{render.key_name(p.kid, labels)} leaves {render.key_name(c, labels)}")
+
+
+def cmd_community_remove(a):
+    """A steward (or the community) revokes its enrollment of a member."""
+    w = Wallet.open(locate(a.wallet))
+    p, c, who = _owned(w, a.as_), kid_of(w, a.community), kid_of(w, a.member)
+    labels = w.labels()
+    _revoke_all(w, a, p, _membership_by(w, p.kid, who, c),
+                f"{render.key_name(p.kid, labels)} removes {render.key_name(who, labels)} "
+                f"from {render.key_name(c, labels)}")
+
+
+def community_rows(w: Wallet, at: int | None = None) -> list[dict]:
+    """Each community this wallet holds a definition for, its stewards, and the
+    standing of every key with an enrollment or an acceptance (§5.4)."""
+    at = at or ksatime.now()
+    ds, held, labels = wallet_definitions(w), held_statements(w), w.labels()
+    name = lambda k: render.key_name(k, labels)
+    rows = []
+    for c in comm.communities_of(ds.values()):
+        try:
+            m = comm.members(c, held, ds, at)
+        except comm.Bound as e:
+            rows.append({"community": name(c), "kid": c.hex(), "error": str(e)})
+            continue
+        rows.append({
+            "community": name(c),
+            "kid": c.hex(),
+            "stewards": [{"key": name(s.this[1]), "kid": s.this[1].hex()} for s in comm.stewards(c, held, ds, at)],
+            "keys": [
+                {
+                    "key": name(k), "kid": k.hex(), "member": st.member,
+                    "enrolled-by": name(st.enrolled_by) if st.enrolled_by else None,
+                    "accepted": st.acceptance is not None,
+                    "why-not": checking._named(st.why_not, labels) if st.why_not else None,
+                }
+                for k, st in sorted(m.standings.items(), key=lambda kv: name(kv[0]))
+            ],
+        })
+    return rows
+
+
+def cmd_community_show(a):
+    w = Wallet.open(locate(a.wallet))
+    rows = community_rows(w, ksatime.from_text(a.at) if a.at else None)
+    if a.format == "json":
+        sys.stdout.write(json.dumps({"communities": rows}, indent=2, ensure_ascii=False) + "\n")
+        return
+    if not rows:
+        print("no communities in this wallet: make one with community create --as LABEL")
+    for r in rows:
+        print(f"community {r['community']} ({r['kid'][:16]}…)")
+        for s in r.get("stewards", []):
+            print(f"  steward  {s['key']}")
+        for k in r.get("keys", []):
+            print(f"  {'member ' if k['member'] else 'not yet'}  {k['key']}"
+                  + (f" — enrolled by {k['enrolled-by']}" if k["member"] and k["enrolled-by"] else "")
+                  + ("" if k["member"] else f" — {k['why-not']}"))
+
+
 def cmd_check(a):
     w = Wallet.open(locate(a.wallet))
     codec, keystore = CODECS[a.codec], w.keystore()
@@ -451,6 +656,7 @@ def cmd_check(a):
         a.lang,
         subject_key=kid_of(w, a.subject_key) if a.subject_key else None,
         wallet_definitions=[f.read_bytes() for f in sorted((w.root / "definitions").glob("*.def"))],
+        wallet_statements=held_statements(w),
     )
     sys.stdout.write(
         render.verdict_json(answer)
@@ -697,6 +903,52 @@ def parser() -> argparse.ArgumentParser:
     dlg.add_argument("-o", dest="out", metavar="OUT")
     dlg.add_argument("--passphrase-stdin", action="store_true")
     dlg.set_defaults(run=cmd_delegate)
+
+    com = sub.add_parser(
+        "community", help="communities: a steward enrolls, the member accepts (SPEC-0004 §5.4)"
+    ).add_subparsers(dest="community_command", required=True)
+
+    def signs(p, days=30):
+        p.add_argument("--valid-days", type=int, default=days)
+        p.add_argument("-o", dest="out", metavar="OUT")
+        p.add_argument("--passphrase-stdin", action="store_true")
+
+    cc = com.add_parser("create", help="make an owned persona a community")
+    cc.add_argument("--as", dest="as_", required=True, metavar="LABEL", help="the persona that becomes the community")
+    cc.add_argument("--passphrase-stdin", action="store_true")
+    cc.add_argument("-o", dest="out", metavar="OUT")
+    cc.set_defaults(run=cmd_community_create)
+    ca = com.add_parser("appoint", help="as the community, appoint a steward who may enroll members")
+    ca.add_argument("steward", metavar="KEY")
+    ca.add_argument("--as", dest="as_", required=True, metavar="COMMUNITY")
+    signs(ca, 90)
+    ca.set_defaults(run=cmd_community_appoint)
+    ce = com.add_parser("enroll", help="as a steward (or the community), enroll a key")
+    ce.add_argument("member", metavar="KEY")
+    ce.add_argument("--as", dest="as_", required=True, metavar="STEWARD")
+    ce.add_argument("--community", required=True, metavar="KEY")
+    signs(ce)
+    ce.set_defaults(run=cmd_community_enroll)
+    cac = com.add_parser("accept", help="accept membership of a community, as yourself")
+    cac.add_argument("--as", dest="as_", required=True, metavar="LABEL")
+    cac.add_argument("--community", required=True, metavar="KEY")
+    signs(cac)
+    cac.set_defaults(run=cmd_community_accept)
+    cl = com.add_parser("leave", help="revoke your acceptance: you leave the community")
+    cl.add_argument("--as", dest="as_", required=True, metavar="LABEL")
+    cl.add_argument("--community", required=True, metavar="KEY")
+    cl.add_argument("--passphrase-stdin", action="store_true")
+    cl.set_defaults(run=cmd_community_leave)
+    cr = com.add_parser("remove", help="as a steward, revoke your enrollment of a member")
+    cr.add_argument("member", metavar="KEY")
+    cr.add_argument("--as", dest="as_", required=True, metavar="STEWARD")
+    cr.add_argument("--community", required=True, metavar="KEY")
+    cr.add_argument("--passphrase-stdin", action="store_true")
+    cr.set_defaults(run=cmd_community_remove)
+    cs = com.add_parser("show", help="every community here, its stewards and members")
+    cs.add_argument("--at", metavar="TIME")
+    cs.add_argument("--format", choices=("text", "json"), default="text")
+    cs.set_defaults(run=cmd_community_show)
 
     chk = sub.add_parser("check", help="evaluate the statements you were handed")
     chk.add_argument("stmt", nargs="+")

@@ -151,7 +151,7 @@ def members(
         elif st.why_not is None:
             st.why_not = "not enrolled"
     for st in out.standings.values():
-        if st.enrollment and not st.acceptance:
+        if not st.member:  # one half: say so if a revocation took the other (§5.4 Leaving)
             st.why_not = left(community, st.key, statements, definitions, at) or st.why_not
     if len(out.members) > MAX_MEMBERS:
         raise Bound(f"more than {MAX_MEMBERS} members derived for one community")
@@ -173,3 +173,54 @@ def left(community: bytes, key: bytes, statements: list[Verified], definitions, 
 
 def _short(kid: bytes | None) -> str:
     return f"key:{kid.hex()[:16]}…" if kid else "no key"
+
+
+# ---------------------------------------------------------------- the wallet's side
+# A community defines its own membership type (SPEC-0003 §6.5: what makes a
+# membership claim is the base kind, not the definer). These build what
+# `mofn community` signs; the engine above reads any such type.
+
+MEMBER_LABEL = "member"
+
+
+def definition_body(community: bytes) -> bytes:
+    """The definition `communities` v1 by the community key: one type of base
+    kind `member`, scoped delegation, so a steward's appointment can be
+    limited to this community (§5.4). The same shape as SPEC-0002 DV-6."""
+    from .encoding.ksa_cbor import encode
+
+    return encode({
+        1: community, 2: "communities", 3: "1",
+        5: [[1, {1: MEMBER_LABEL, 2: 13,
+                 3: {"en": "Member of", "es": "Miembro de"},
+                 4: {"en": "The community whose key is the value counts the target as a member.",
+                     "es": "La comunidad cuya clave es el valor cuenta al destino como miembro."},
+                 8: 2}]],
+    })
+
+
+def membership_definition(community: bytes, definitions) -> Definition | None:
+    """The membership definition a community published for itself, if held."""
+    for d in definitions:
+        if d.definer == community and d.is_membership(MEMBER_LABEL):
+            return d
+    return None
+
+
+def communities_of(definitions) -> list[bytes]:
+    """The communities this wallet holds a membership definition for."""
+    return sorted({d.definer for d in definitions if d.is_membership(MEMBER_LABEL)})
+
+
+def stewards(community: bytes, statements: list[Verified], definitions, at: int) -> list[Verified]:
+    """C's live appointments: trusts by C about a membership value C (§5.4)."""
+    out = []
+    for a in _live(statements, at):
+        if a.kind != TRUST or a.says != community or not a.this or a.this[0] != T_KEY:
+            continue
+        for r in a.body[1]:
+            d = definitions.get(r[1][1]) if isinstance(definitions, dict) else None
+            if d and d.is_membership(r[1][2]) and (r.get(3) is None or community in r[3]):
+                out.append(a)
+                break
+    return out

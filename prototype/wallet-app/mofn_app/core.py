@@ -43,7 +43,8 @@ from engine.codecs import CODECS, DEFAULT  # noqa: E402
 from engine.errors import EncodingError, Rejected, StructureError, WalletError  # noqa: E402
 from engine.schema import KIND, KINDS  # noqa: E402
 from engine.store import CONTROLLERS, WALLET_FILE, Persona, Wallet  # noqa: E402
-from engine.reduce import Threshold  # noqa: E402
+from engine.reduce import Community as CommunitySet, Threshold  # noqa: E402
+from engine.encoding.ksa_cbor import encode as _encode  # noqa: E402
 from engine.verifier import verify  # noqa: E402
 from screens import data, learn, runner  # noqa: E402
 
@@ -108,10 +109,9 @@ class Member:
 
 
 @dataclass
-class Community:
-    """A SPEC-0004 context, in the words the Communities page shows.
-
-    "Community" is this app's word for it; it is not a term in any SPEC.
+class ContextView:
+    """A SPEC-0004 context, in the words the Contexts page shows. (W-8 called
+    this a community; since `ADR-0009` that word means an enrolled community.)
     `acts` is None because a persona publishes that it acts in a context as a
     `self` or `speaks` statement (SPEC-0001 §6.3) and no command writes one,
     so this wallet can only show where a persona *relies*."""
@@ -256,10 +256,14 @@ class Session:
         out = []
         for an in w.anchors(context, kid):
             trusts = an.trusts if isinstance(an.trusts, bytes) else None
+            if isinstance(an.trusts, CommunitySet):
+                shown = f"any {an.trusts.k} members of {render.key_name(an.trusts.key, labels)}"
+            else:
+                shown = render.key_name(trusts, labels) if trusts else str(an.trusts)
             for r in an.about:
                 out.append(
                     Anchored(
-                        key=render.key_name(trusts, labels) if trusts else str(an.trusts),
+                        key=shown,
                         about=r[1][2],
                         values=", ".join(r[3]) if 3 in r else "any value",
                         depth=(an.may_delegate or {}).get(1, 0),
@@ -314,8 +318,13 @@ class Session:
         depth: int = 0,
         context: str = "default",
         note: str = "",
+        threshold: int | None = None,
     ) -> Result:
+        """`threshold`: `key` is a community, and any `threshold` of its members
+        are trusted together (SPEC-0004 §4.2, §5.4)."""
         args = ["root", "add", key, "--as", as_, "--def", definition, "--type", type_]
+        if threshold:
+            args += ["--threshold", threshold]
         if values:
             args += ["--values", ",".join(values)]
         if depth:
@@ -407,6 +416,70 @@ class Session:
     def show(self, file: str) -> Result:
         return self.run("show", file)
 
+    # ------------------------------------------------ communities (W-9)
+    # Members delegate together with `delegate` above: each signs a trust to
+    # one key on identical terms (SPEC-0004 §6.4, the co-issued edge).
+
+    def community_create(self, as_: str, passphrase: bytes) -> Result:
+        return self.run("community", "create", "--as", as_, passphrase=passphrase)
+
+    def community_appoint(self, steward: str, as_: str, passphrase: bytes, days: int = 90) -> Result:
+        return self.run("community", "appoint", steward, "--as", as_, "--valid-days", days,
+                        passphrase=passphrase)
+
+    def community_enroll(self, member: str, as_: str, community: str, passphrase: bytes,
+                         days: int = 30) -> Result:
+        return self.run("community", "enroll", member, "--as", as_, "--community", community,
+                        "--valid-days", days, passphrase=passphrase)
+
+    def community_accept(self, as_: str, community: str, passphrase: bytes, days: int = 30) -> Result:
+        return self.run("community", "accept", "--as", as_, "--community", community,
+                        "--valid-days", days, passphrase=passphrase)
+
+    def community_leave(self, as_: str, community: str, passphrase: bytes) -> Result:
+        return self.run("community", "leave", "--as", as_, "--community", community,
+                        passphrase=passphrase)
+
+    def community_remove(self, member: str, as_: str, community: str, passphrase: bytes) -> Result:
+        return self.run("community", "remove", member, "--as", as_, "--community", community,
+                        passphrase=passphrase)
+
+    def community_rows(self) -> list[dict]:
+        """`mofn community show --format json`: each community, its stewards,
+        and every key with an enrollment or an acceptance, and why it is or is
+        not a member. The engine derives it (SPEC-0004 §5.4)."""
+        r = self.run("community", "show", "--format", "json")
+        j = r.json() if r.ok else None
+        return (j or {}).get("communities", [])
+
+    def proposals(self, community_kid: str) -> list[dict]:
+        """Delegations the members of a community have signed, grouped by
+        target and terms: a group with k signers is one co-issued edge
+        (SPEC-0004 §6.4). Read-only; the verdict is still `check`'s."""
+        row = next((c for c in self.community_rows() if c["kid"] == community_kid), None)
+        if row is None:
+            return []
+        members = {bytes.fromhex(k["kid"]) for k in row["keys"] if k["member"]}
+        w = self.wallet()
+        labels = w.labels() if w else {}
+        groups: dict = {}
+        for path, v in self.held():
+            if v.kind != 5 or v.says not in members or not v.this or v.this[0] != 1:
+                continue
+            terms = _encode([v.body[1]] + ([v.body[2]] if 2 in v.body else []))
+            g = groups.setdefault((v.this[1], terms), {
+                "to": render.key_name(v.this[1], labels), "to_kid": v.this[1].hex(),
+                "about": "; ".join(r[1][2] + (" ∈ {" + ", ".join(r[3]) + "}" if 3 in r else "") for r in v.body[1]),
+                "type": v.body[1][0][1][2], "definition_id": v.body[1][0][1][1].hex(),
+                "values": list(v.body[1][0].get(3, [])),
+                "depth": (v.body.get(2) or {}).get(1, 0), "signers": [], "files": [],
+            })
+            name = render.key_name(v.says, labels)
+            if name not in g["signers"]:
+                g["signers"].append(name)
+                g["files"].append(path)
+        return sorted(groups.values(), key=lambda g: (-len(g["signers"]), g["to"]))
+
     def inspect(self, file: str) -> dict:
         """What Show puts above the decoded text: the kind, who says it, and
         whether its signature verifies against the keys this wallet knows."""
@@ -441,7 +514,7 @@ class Session:
         )
         return out
 
-    # ------------------------------------------- personas and communities
+    # ------------------------------------------- personas and contexts
 
     def held(self) -> list:
         """Every statement this wallet holds that still verifies, as
@@ -540,14 +613,14 @@ class Session:
             )
         return sorted(out, key=lambda d: d.not_before, reverse=True)
 
-    def community(self, context: str, persona: str | None = None) -> Community:
+    def context_view(self, context: str, persona: str | None = None) -> ContextView:
         w = self.wallet()
         anchors = self.anchors(context, persona)
         labels = w.labels() if w else {}
         owned = {p.kid for p in self.owned()}
         known = {p.kid for p in self.personas()}
         raw = w.anchors(context, self._kid(persona)) if w else []
-        return Community(
+        return ContextView(
             context=context,
             persona=persona or "",
             anchors=anchors,
@@ -556,8 +629,8 @@ class Session:
             acts=None,
         )
 
-    def communities(self, persona: str | None = None) -> list[Community]:
-        return [self.community(c, persona) for c in self.contexts(persona)]
+    def context_views(self, persona: str | None = None) -> list[ContextView]:
+        return [self.context_view(c, persona) for c in self.contexts(persona)]
 
 
 # ----------------------------------------------------------------- helpers
@@ -580,7 +653,7 @@ def tag_claim(a: dict, d) -> str:
 def members(anchors: list, labels: dict, owned: set, known: set) -> list[Member]:
     """The keys a context's anchors name, deduped by kid.
 
-    This is the whole of what "who is in this community" means: a context has
+    This is the whole of what "who is in this context" means: a context has
     no roster, so membership is read off the anchors the persona accepted
     (SPEC-0004 §4.1, §4.2). Three anchor forms name keys — one kid, a
     threshold's set, and a name binding (`engine/reduce.py`)."""
@@ -616,6 +689,8 @@ def members(anchors: list, labels: dict, owned: set, known: set) -> list[Member]
             th = f"any {trusts.k} of {len(set(trusts.keys))}"
             for kid in dict.fromkeys(trusts.keys):
                 add(kid, "one of a k-of-n set", scope, th, who)
+        elif isinstance(trusts, CommunitySet):  # W-9: k of a community's members (SPEC-0004 §5.4)
+            add(trusts.key, "a community", scope, f"any {trusts.k} of its members", who)
         elif isinstance(trusts, list) and trusts and trusts[0] == 7:
             named = render.name_text(trusts, labels)
             add(trusts[1], f"names {named}", scope, "", who)
@@ -673,14 +748,27 @@ def standing_words(standing: dict, signer: str) -> str:
     out = []
     if chain:
         root = chain[0]
-        if "threshold" in root:
+        if "threshold" in root and root["threshold"].get("community"):
+            t = root["threshold"]
+            out.append(f"You trust any {t['k']} members of {t['community']} together, "
+                       f"accepted by {root['accepted-by']}.")
+            if root.get("enrolled-by"):
+                by = "itself" if root["enrolled-by"] == root["key"] else root["enrolled-by"]
+                out.append(f"{root['key']} is a member, enrolled by {by}.")
+        elif "threshold" in root:
             t = root["threshold"]
             out.append(f"You trust any {t['k']} of {t['n']} keys together, accepted by {root['accepted-by']}.")
         else:
             out.append(f"You trust {root['key']} (accepted by {root['accepted-by']}).")
         prev = root["key"]
         for hop in chain[1:]:
-            out.append(f"{prev} passed that on to {hop['key']}.")
+            if hop.get("role") == "member":
+                by = hop.get("enrolled-by")
+                out.append(f"{hop['key']} is one of them" + (f", enrolled by {by}." if by else "."))
+            elif hop.get("co-issued-by"):
+                out.append(f"{' and '.join(hop['co-issued-by'])} together passed that on to {hop['key']}.")
+            else:
+                out.append(f"{prev} passed that on to {hop['key']}.")
             prev = hop["key"]
     if standing.get("result") == "standing":
         out.append(f"So {signer} may say this.")

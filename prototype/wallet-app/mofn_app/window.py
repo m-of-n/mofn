@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 from . import core, theme
 from .pages.communities import Communities
 from .pages.delegate import Delegate
+from .pages.contexts import Contexts
 from .pages.keys import Keys
 from .pages.learn import Learn
 from .pages.overview import Overview
@@ -48,6 +49,7 @@ PAGES = [
         ("Personas", "personas", Personas),
         ("Keys", "keys", Keys),
         ("Trust", "trust", Trust),
+        ("Contexts", "contexts", Contexts),
         ("Communities", "communities", Communities),
     ]),
     ("ACT", [

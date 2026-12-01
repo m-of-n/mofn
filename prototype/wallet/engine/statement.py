@@ -63,6 +63,31 @@ def trust(
     }
 
 
+def revoke(says: bytes, digest: bytes, not_before: int, issued: int) -> dict:
+    """Withdraw one of the speaker's own statements (SPEC-0002 §8.7), from
+    `not_before` on."""
+    return {
+        1: schema.KIND["revoke"],
+        2: suite.CODE,
+        3: says,
+        4: [1, says],
+        5: {1: not_before, 3: issued},
+        6: {1: digest},
+    }
+
+
+def define(says: bytes, definition_id: bytes, name: str, version: str, issued: int) -> dict:
+    """Publish a definition as its author (SPEC-0002 §8.9)."""
+    return {
+        1: schema.KIND["define"],
+        2: suite.CODE,
+        3: says,
+        4: [4, definition_id],
+        5: {1: issued, 3: issued},
+        6: {1: name, 2: version},
+    }
+
+
 def key_publish(pub: bytes, issued: int) -> dict:
     kid = suite.kid(pub)
     return {

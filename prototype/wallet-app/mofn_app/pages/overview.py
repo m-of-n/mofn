@@ -2,7 +2,7 @@
 
 No context switcher (removed 2026-11-17): a verdict is computed in one
 context, chosen on Verify and Trust under *More options*; W-8 (#180) gives
-contexts their own page as communities."""
+contexts their own page."""
 
 from PySide6.QtWidgets import QGridLayout, QPushButton
 

@@ -37,7 +37,7 @@ def texts(widget) -> str:
 
 
 def test_every_page_opens(win):
-    for name in ["Overview", "Personas", "Keys", "Trust", "Communities",
+    for name in ["Overview", "Personas", "Keys", "Trust", "Contexts", "Communities",
                  "Sign", "Delegate", "Verify", "Show", "Learn"]:
         win.go(name)
         assert win.stack.currentWidget() is win.pages[name]
@@ -321,34 +321,34 @@ def test_a_received_tag_shows_the_six_lines(win2, two):
     assert " --as work " in win2.cmd.text() + " "
 
 
-def test_communities_keeps_the_spec_word_and_says_members_are_derived(win2, two):
+def test_contexts_keep_the_spec_word_and_say_members_are_derived(win2, two):
     two.trust_alice()
     win2.refresh()
-    win2.go("Communities")
-    shown = texts(win2.pages["Communities"])
+    win2.go("Contexts")
+    shown = texts(win2.pages["Contexts"])
     assert "SPEC-0004" in shown and "context" in shown.lower()
     assert "derived" in shown.lower()
     # The members are a table, not labels: read the cells.
-    table = win2.pages["Communities"].list.itemAt(0).widget().findChildren(QTableWidget)[0]
+    table = win2.pages["Contexts"].list.itemAt(0).widget().findChildren(QTableWidget)[0]
     names = {table.item(i, 0).text() for i in range(table.rowCount())}
     assert names == {"me (yours)", "Alice"}
 
 
-def test_communities_follow_the_active_persona(win2, two):
+def test_contexts_follow_the_active_persona(win2, two):
     s = two.session
     two.trust_alice()
     assert s.root_add("Alice", "work", VOCAB, "build-provenance", [], context="studio").ok
     win2.refresh()
-    win2.go("Communities")
-    assert "DEFAULT" in texts(win2.pages["Communities"])
-    assert "STUDIO" not in texts(win2.pages["Communities"])
+    win2.go("Contexts")
+    assert "DEFAULT" in texts(win2.pages["Contexts"])
+    assert "STUDIO" not in texts(win2.pages["Contexts"])
     win2.pick_identity("work")
-    win2.go("Communities")
-    assert "STUDIO" in texts(win2.pages["Communities"])
+    win2.go("Contexts")
+    assert "STUDIO" in texts(win2.pages["Contexts"])
 
 
 def test_the_prototype_warning_is_on_the_new_pages(win2):
-    for name in ("Personas", "Communities"):
+    for name in ("Personas", "Contexts"):
         win2.go(name)
         assert win2.badge.isVisibleTo(win2)
         assert "DEC-004" in win2.badge.toolTip() and "DEC-005" in win2.badge.toolTip()
