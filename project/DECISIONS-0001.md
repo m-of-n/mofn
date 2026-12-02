@@ -7,13 +7,13 @@ description: "Every open decision across both repos, ranked by what it blocks. T
 type: process
 category: process
 status: active
-version: "0.9.0"
+version: "0.9.1"
 version_policy: "semver; MINOR = decisions added or closed"
 date: "2026-09-22"
-updated: "2026-11-25"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
   - role: student
     id: ndewedo-newbury
     authority: >

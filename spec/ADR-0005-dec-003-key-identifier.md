@@ -7,14 +7,14 @@ description: "Accepts DEC-003: kid is SHA-256 over the suite-defined public-key 
 type: decision
 category: security
 status: accepted
-version: "1.0.0"
+version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-10-25"
-updated: "2026-10-25"
+updated: "2026-12-02"
 decision_makers:
   - role: student
     id: ndewedo-newbury
-    authority: "delegated by the sponsor (paul-lambert) on 2026-10-25; ARCH-0001 v0.1.4 front matter"
+    authority: "delegated by the sponsor on 2026-10-25; ARCH-0001 v0.1.4 front matter"
 reviewers: []
 needs_review: false
 reviewed: false
@@ -104,3 +104,7 @@ P1.1, amended to reject on 2026-10-25; P5.2 for DSSE).
 - `SPEC-0002` §4.5, §6, §12; `spec/vectors/ksa-core/` TV-1.
 - Library `rfc-8747`, `rfc-9679`, `rfc-9964` at `bafd536`; mofn#112,
   `design-log/0014-cbor-cose-handover/`.
+
+## Editorial history
+
+- **1.0.1 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.

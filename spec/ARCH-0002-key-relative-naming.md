@@ -7,13 +7,13 @@ description: "Type names, constraints, types-as-schemas, hash-identified domains
 type: architecture
 category: security
 status: draft
-version: "0.11.0"
+version: "0.11.1"
 version_policy: "semver; PATCH = editorial; MINOR = additive principle; MAJOR = breaking"
 date: "2026-09-22"
-updated: "2026-11-25"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers:
   - role: student
     id: ndewedo-newbury

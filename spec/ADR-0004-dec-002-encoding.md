@@ -7,14 +7,14 @@ description: "Accepts DEC-002 option 5: the CBOR data model under RFC 8949 §4.2
 type: decision
 category: security
 status: accepted
-version: "1.0.0"
+version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-10-25"
-updated: "2026-10-25"
+updated: "2026-12-02"
 decision_makers:
   - role: student
     id: ndewedo-newbury
-    authority: "delegated by the sponsor (paul-lambert) on 2026-10-25; ARCH-0001 v0.1.4 front matter"
+    authority: "delegated by the sponsor on 2026-10-25; ARCH-0001 v0.1.4 front matter"
 reviewers: []
 needs_review: false
 reviewed: false
@@ -141,3 +141,7 @@ threshold subject, and ArtifactStatement.
   (mofn#78 — canonicality decidable in a single pass).
 - Library `rfc-8747` (cuts A, B), `rfc-8392` (cut 3), `rfc-8610`, at `bafd536`;
   mofn#112, `design-log/0014-cbor-cose-handover/`.
+
+## Editorial history
+
+- **1.0.1 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.

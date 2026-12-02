@@ -7,9 +7,9 @@ description: "The CS690 Fall 2026 Product Specification, in the course template'
 type: plan
 category: process
 status: draft
-version: "0.5.0"
+version: "0.5.1"
 date: "2026-09-25"
-updated: "2026-11-17"
+updated: "2026-12-02"
 needs_review: true
 reviewed: false
 canonical_path: project/PLAN-0002-product-spec.md
@@ -24,7 +24,7 @@ defers_to: ARCH-0001
 | | |
 |---|---|
 | **Project** | Key-centric Semantic Attestations (KSA) |
-| **Sponsor** | Paul Lambert — personal capacity, no company, no NDA |
+| **Sponsor** | the project sponsor — personal capacity, no company, no NDA |
 | **Team** | David Hsiao · Ndewedo Newbury |
 | **Class** | CS690 Fall 2026 — Instructor: Mario Lim |
 | **Date** | 2026-09-28 (draft 0.2) |
@@ -39,7 +39,7 @@ defers_to: ARCH-0001
 ## 1. Project Overview
 
 ### 1.1 Sponsor
-- **Primary sponsor:** Paul Lambert, paul@nymbus.net. No one else in a sponsor
+- **Primary sponsor:** the project sponsor. No one else in a sponsor
   organisation; advisory contact with Prof. Mario Lim.
 - **Company:** none. The project is sponsored in a personal capacity; code is
   licensed Apache-2.0 and documentation CC-BY-4.0 (`LICENSE`, `LICENSE-docs`).
@@ -109,7 +109,7 @@ statement. The model (ARCH-0003 §1) separates three things:
 | term | is | example |
 |---|---|---|
 | **role** | what a key does in one statement | define · claim · delegate · review · approve · present · rely |
-| **persona** (wallet object) | a **key-identified principal** — its keys, the contexts it acts in and trusts; controlled by a person, organisation, service, AI agent or device. A wallet owns some and knows others | Paul's maintainer key; the m-of-n build-bot; an AI release agent |
+| **persona** (wallet object) | a **key-identified principal** — its keys, the contexts it acts in and trusts; controlled by a person, organisation, service, AI agent or device. A wallet owns some and knows others | Alice's maintainer key; the m-of-n build-bot; an AI release agent |
 | **archetype** (this template's *user persona*) | a representative user of the product | Maya, a release engineer |
 
 One person owns several personas; each persona plays every role, in different

@@ -7,13 +7,13 @@ description: "How a relying party decides whether to believe a verified statemen
 type: specification
 category: security
 status: draft
-version: "0.8.1"
+version: "0.8.2"
 version_policy: "semver; MAJOR = any change to an evaluation result; MINOR = additive; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-11-29"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
   - role: student
     id: ndewedo-newbury
     authority: >

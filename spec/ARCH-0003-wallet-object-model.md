@@ -7,13 +7,13 @@ description: "The PICS-like vocabulary — human-readable semantics and constrai
 type: architecture
 category: security
 status: draft
-version: "0.3.1"
+version: "0.3.2"
 version_policy: "semver; PATCH = editorial; MINOR = additive; MAJOR = breaking"
 date: "2026-10-14"
-updated: "2026-10-14"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers: []
 needs_review: true
 reviewed: false
@@ -69,11 +69,11 @@ wallet must learn about other parties before it can believe them, the
 > delegate, review, approve, present, rely. A property of the statement, never
 > of the persona.
 
-So one persona — say Paul's maintainer key — defines a vocabulary in one
+So one persona — say Alice's maintainer key — defines a vocabulary in one
 statement, makes a claim with it in another, and reviews someone else's claim
-in a third. And the same wallet that owns Paul's personas also holds the
+in a third. And the same wallet that owns Alice's personas also holds the
 build-bot's persona, the CI server's, an AI release agent's, and David's — as
-known personas, with Paul's decisions about what each is trusted for.
+known personas, with Alice's decisions about what each is trusted for.
 
 > **Correction to v0.1.0.** v0.1.0 made a persona a private, wallet-local
 > grouping that "never appears on the wire". That was wrong. **A persona is the
@@ -651,7 +651,7 @@ flowchart LR
 | **5 Use** | statements from it are checked; the verdict names the chain | — |
 | **6 Maintain** | a **rotation** (successor statement from the identity key) moves trust to the new key; **expiry** ends it; marking a key **compromised** withdraws anchors and re-checks every acceptance made under them — which is why acceptances record their anchors | a successor statement is believed only if the old key was trusted for rotation |
 
-**Introductions are how trust scales without a central root.** Paul's wallet
+**Introductions are how trust scales without a central root.** Alice's wallet
 trusts the m-of-n maintainer persona. The maintainer introduces the build-bot
 and delegates `build-provenance` to it. A relying party that anchors only the
 maintainer now believes the build-bot's releases — **and only those**, until the
@@ -694,7 +694,7 @@ Two definitions, one engine, one set of screens. Each step names what it proves.
 
 | # | step | proves |
 |---|---|---|
-| 1 | Paul's maintainer persona **publishes** the supply-chain definition with a `release-attestation` template; the wallet shows its `DefinitionId` | definitions are identified by hash and authored by a key |
+| 1 | Alice's maintainer persona **publishes** the supply-chain definition with a `release-attestation` template; the wallet shows its `DefinitionId` | definitions are identified by hash and authored by a key |
 | 2 | the maintainer **introduces** a build-bot persona (controller: `service`) and **delegates** `build-provenance` for m-of-n until Friday | personas of any controller kind; scoped, expiring authority |
 | 3 | the build-bot **issues from the template** — the form is generated from the definition | templated issuance, no template-specific code |
 | 4 | the release is **presented** to a second wallet — file, or mailbox if built | transport is untrusted and interchangeable |

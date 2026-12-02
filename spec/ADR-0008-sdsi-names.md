@@ -7,15 +7,15 @@ description: "Registers SPEC-0002 target type 7 (name) and SPEC-0003 base kind 1
 type: decision
 category: security
 status: accepted
-version: "1.0.0"
+version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-11-12"
-updated: "2026-11-13"
+updated: "2026-12-02"
 decision_makers:
   - role: student
     id: ndewedo-newbury
     authority: >
-      Delegated by the sponsor (paul-lambert) on a Zoom call in October 2026;
+      Delegated by the sponsor on a Zoom call in October 2026;
       ARCH-0001 v0.1.7 front matter. No written sponsor confirmation is
       recorded (DL-0021).
 reviewers: []
@@ -108,3 +108,7 @@ N-13 at V7.
 **Met 2026-11-13** by wallet 0.6.0: `tests/test_names.py` passes R-1…R-10
 (R-8…R-10, across a rotation, were added with TV-35 in `SPEC-0002` 0.9.1) and
 E-8…E-10.
+
+## Editorial history
+
+- **1.0.1 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.

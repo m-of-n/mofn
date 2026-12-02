@@ -7,13 +7,13 @@ description: "Accepts R-M-12 and promotes it from a requirement row to ARCH-0002
 type: decision
 category: security
 status: accepted
-version: "1.0.0"
+version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-09-22"
-updated: "2026-09-22"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers: []
 needs_review: false
 reviewed: true
@@ -73,3 +73,7 @@ attached. The identifier stays global; only its allocation becomes informal.
 - The independent re-invention of a PICS-style vocabulary inside
   `draft-mih-scitt-agent-action-capsule-02`, showing the pattern is undersupplied
   rather than unwanted.
+
+## Editorial history
+
+- **1.0.1 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.

@@ -7,10 +7,10 @@ description: "One-page scenario for the primary PLAN-0004 §3 application, with 
 type: design
 category: product
 status: draft
-version: "0.1.0"
+version: "0.1.1"
 version_policy: "semver; PATCH = editorial; MINOR = step or case added; MAJOR = a step changes"
 date: "2026-11-09"
-updated: "2026-11-09"
+updated: "2026-12-02"
 decision_makers: []
 reviewers: []
 needs_review: true
@@ -112,7 +112,7 @@ the engine's English frames (§ Gaps).
 
 ## Not in v0
 
-- **Delegation.** PLAN-0002 §2.2's version, where Paul delegates to David and
+- **Delegation.** PLAN-0002 §2.2's version, where the sponsor delegates to David and
   a CI key is missing a link, needs W-3 (mofn#67). Until then, Sam's anchor
   names the CI key directly. The fail case does not change: there is no path
   from Sam to Maya.

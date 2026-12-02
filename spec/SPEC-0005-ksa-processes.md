@@ -7,13 +7,13 @@ description: "How a definition declares what is done with statements: panels of 
 type: specification
 category: security
 status: draft
-version: "0.1.0"
+version: "0.1.1"
 version_policy: "semver; MAJOR = any change to an evaluation result; MINOR = additive; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-10-14"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers: []
 needs_review: true
 reviewed: false

@@ -5,15 +5,22 @@ title: "ARCH-0001 changelog"
 type: changelog
 parent: ARCH-0001
 status: active
-version: "0.4.1"
+version: "0.4.2"
 date: "2026-09-15"
-updated: "2026-11-29"
+updated: "2026-12-02"
 canonical_path: spec/ARCH-0001-CHANGELOG.md
 ---
 
 # ARCH-0001 changelog
 
 Format: newest first. Versions match the architecture document.
+
+## 0.4.2 — 2026-12-02
+
+PATCH. Editorial name redaction. Front matter `decision_makers` id for the
+sponsor role is now `sponsor`. No requirement or decision changed. The same
+personal id was dropped from the 0.1.4 historical entry below; that entry's
+substance is unchanged.
 
 ## 0.4.1 — 2026-11-29
 
@@ -250,7 +257,7 @@ agent drafted the text. Recorded in `DL-0028`.
 ## 0.1.4 — 2026-10-25
 
 - Front matter only. `decision_makers` was empty; it now names the sponsor
-  (`paul-lambert`) and **`ndewedo-newbury`, by the sponsor's delegation of
+  and **`ndewedo-newbury`, by the sponsor's delegation of
   2026-10-25**, scoped to the open decisions in §7. The sponsor offered either
   adding the delegate or dropping the field; the field was kept, because §9.2
   acceptance has to name who accepted.

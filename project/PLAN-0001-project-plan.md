@@ -7,9 +7,9 @@ description: "Execution plan for the CS690 project. Subordinate to ARCH-0001 for
 type: plan
 category: process
 status: draft
-version: "0.7.1"
+version: "0.7.2"
 date: "2026-09-16"
-updated: "2026-11-16"
+updated: "2026-12-02"
 authors:
   - role: planner
     id: conversation-claude-opus-5
@@ -34,7 +34,7 @@ agent_notes: >
 
 # Project plan — CS690 Fall 2026
 
-**Org owner:** Paul Lambert (sponsor & SR) · **Students:** repo `admin` on both repos · **Faculty:** Mario Lin
+**Org owner:** the project sponsor (sponsor & SR) · **Students:** repo `admin` on both repos · **Faculty:** Mario Lin
 **Plan date:** 2026-09-16 · **Demo:** CS Night, 2026-12-04 · **Weeks remaining:** 11
 **Architecture source of truth:** `ARCH-0001` v0.1.0
 
@@ -65,8 +65,8 @@ required, though *display* forms matter and tie to UI; and RFC 9804 is
 historical. §7.1 and §13 are rewritten accordingly.
 
 **v0.6.1 → v0.6.2.** `CODEOWNERS` no longer narrows `spec/**`, `project/**` or
-`.github/**` to Paul; one approval from any code owner merges any PR. A PR
-touching one of those paths otherwise needed Paul on top of a student's
+`.github/**` to the sponsor; one approval from any code owner merges any PR. A PR
+touching one of those paths otherwise needed the sponsor on top of a student's
 approval, which stalled merges (mofn#118 is the live case).
 
 **v0.6.4 → v0.7.0.** §12 gains its status at 2026-11-09 and two new risks
@@ -95,7 +95,7 @@ exactly what ARCH-0001 leaves out:
 - research reports, market research, the application, the demo
 - team interaction protocol
 
-**Goal statement** (Paul, 2026-09-16), which ARCH-0001 serves:
+**Goal statement** (the sponsor, 2026-09-16), which ARCH-0001 serves:
 
 > Advances in trust, provenance, and attestation through **AI-assisted protocol
 > design**, enabling **key-centric semantic attestations**.
@@ -114,7 +114,7 @@ statements about artifacts (G5). The two this plan must instrument:
 ## 2. Deliverables
 
 Each is a GitHub milestone, lands via pull request, has one named owner.
-`S1`/`S2` = students, `PL` = Paul.
+`S1`/`S2` = students, `SP` = the sponsor.
 
 | ID | Deliverable | ARCH link | Owner | Due |
 |---|---|---|---|---|
@@ -123,11 +123,11 @@ Each is a GitHub milestone, lands via pull request, has one named owner.
 | **D2** | **Bibliographic library** — references, typed cross-refs, distilled artifacts | §10 refs | S2 | Oct 14 (v1) |
 | **D3** | **Research reports** — *context*, *mechanism*, *uptake/applications* | §3 | S1+S2 | Oct 14 |
 | **D4** | **Encoding-neutral schema** for §4 logical types | **WP1** | S1 | Oct 21 |
-| **D5** | **DEC-002 decision package** — round-trip fixtures for all four options → ADR | DEC-002 | S1+PL | Oct 28 |
+| **D5** | **DEC-002 decision package** — round-trip fixtures for all four options → ADR | DEC-002 | S1+SP | Oct 28 |
 | **D6** | **Reduction algorithm + test vectors** — *demo floor* | **WP6**, DEC-004 min | S1+S2 | Nov 11 |
 | **D7** | **Mapping specs** — SPKI↔native, in-toto↔ArtifactStatement | **WP2, WP3** | S1 | Nov 25 |
 | **D8** | **Application** — packaged, downloadable from Pages | — | S2 | Dec 1 |
-| **D9** | **Market & applications research** | — | PL+S2 | Dec 1 |
+| **D9** | **Market & applications research** | — | SP+S2 | Dec 1 |
 | **D10** | **CS Night demo + final report** | — | all | Dec 4 |
 
 WP4 (OpenPGP) and WP5 (X.509 import) are **out of scope this semester** — named
@@ -149,7 +149,7 @@ both repos are live.
 
 | Who | Grant | Notes |
 |---|---|---|
-| Paul Lambert | org owner | sponsor and SR |
+| the project sponsor | org owner | sponsor and SR |
 | David Xiao (`davidhsiaotw`) | **repo `admin`** on `mofn` and `library` | student; active |
 | second student | repo `admin` on both | invitation pending; granted on accept |
 | Mario Lin | tbd | faculty for the project; invitation sent |
@@ -530,7 +530,7 @@ failed.
   status updated in ARCH-0001 with a pointer. Never marked accepted in a PR
   description or a Zoom note.
 - **One PR per deliverable slice.** Small and reviewable beats big and correct.
-- Students hold repo `admin` and review each other; Paul is requested by hand
+- Students hold repo `admin` and review each other; the sponsor is requested by hand
   on `spec/**` and `project/**`, not enforced by `CODEOWNERS`.
 - **Draft PRs opened on day one of an increment** are the progress signal.
 - The **CS690 weekly progress page is generated from the repo** — merged PRs,
@@ -653,13 +653,13 @@ draft — correct to cite, wrong to depend on. CRA Art. 14 began 11 Sept 2026.
 - **Dropping transparency/receipts from the floor is a real trade** — arguably the
   thing SCITT is *about*. I think it is right, because receipts are the most
   infrastructure-heavy piece and the name/threshold/reduction contribution is the
-  novel one. It is a defensible disagreement; Paul's call.
+  novel one. It is a defensible disagreement; the sponsor's call.
 - **Scope tension worth naming:** ARCH-0001 is an ambitious research architecture;
   CS690 is one semester with two students. This plan resolves that by scheduling
-  only WP0–WP3 and WP6, and saying so. If Paul wants WP4/WP5 in scope, something
+  only WP0–WP3 and WP6, and saying so. If the sponsor wants WP4/WP5 in scope, something
   in the floor comes out.
 
-**Open items for Paul** — each blocks or reshapes work below it:
+**Open items for the sponsor** — each blocks or reshapes work below it:
 1. **DEC-001** (naming/slug) — blocks org creation, blocks D0. Take it first.
 2. Library standalone repo — yes/no (§3 recommends yes).
 3. Transparency log in the demo floor, or deferred (§12 risk 8)?
@@ -677,7 +677,7 @@ draft — correct to cite, wrong to depend on. CRA Art. 14 began 11 Sept 2026.
 
 ## 14. Next actions
 
-**Paul, this week**
+**The sponsor, this week**
 1. **DEC-001.** Everything downstream waits on the slug.
 2. Answer open items 2–6 above.
 3. Bump ARCH-0001 to v0.2.0 if the proposal is accepted — per §9, changelog and

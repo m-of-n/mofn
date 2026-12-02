@@ -8,16 +8,16 @@ description: "Canonical working architecture for a native model that is not X.50
 type: architecture
 category: security
 status: draft
-version: "0.4.1"
+version: "0.4.2"
 version_policy: "semver; PATCH = editorial; MINOR = additive requirements; MAJOR = breaking model change"
 date: "2026-09-15"
-updated: "2026-11-29"
+updated: "2026-12-02"
 authors:
   - role: architect
     id: conversation-brainpool256
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
   - role: student
     id: ndewedo-newbury
     authority: >

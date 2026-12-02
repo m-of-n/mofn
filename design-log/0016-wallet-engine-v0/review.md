@@ -26,7 +26,7 @@ by whom.
 
 ## Rejected by the human
 
-- **"not evaluated" for acceptance** (#65-c2 A1, posted to Paul on Oct 20).
+- **"not evaluated" for acceptance** (#65-c2 A1, posted to the sponsor on Oct 20).
   Rejected in favour of what SPEC-0004 Appendix A already says. **A1 as posted
   is now out of date on this point** and #65 needs a follow-up.
 - **Pushing the branch and opening a draft PR** as the last step of the plan.
@@ -46,10 +46,10 @@ code follows them. Recorded so the rejection lives here too.
 
 - **A JSON second codec.** It would invent a second signed format; ADR-0003
   D2 says one canonical encoding. The second codec is the human-review YAML
-  form instead (C1, still to be confirmed by Paul).
+  form instead (C1, still to be confirmed by the sponsor).
 - **`--passphrase VALUE`** — on the command line, in `ps` and shell history.
 - **A passphrase in an environment variable** — readable by other processes.
-- **`--type paul:build-provenance`** — `paul:` needs a names layer v0 does
+- **`--type alice:build-provenance`** — `alice:` needs a names layer v0 does
   not have; a type is `(DefinitionId, label)` (SPEC-0002 §7.4).
 - **Merging `key import` into `root add`** — then "known but not trusted",
   the state golden ② needs, could not be reached.
@@ -87,7 +87,7 @@ code follows them. Recorded so the rejection lives here too.
    the `0x` text ambiguity above); both should be raised against SPEC-0002.
 2. **libsodium is stricter than SPEC-0002 §6.3**: `is_valid_point` also
    rejects keys with a torsion component. An honest key is never affected;
-   whether §6.3 should say so is a question for Paul (C4).
+   whether §6.3 should say so is a question for the sponsor (C4).
 3. **The answer is yes only if all six lines pass.** SPEC-0004 §10.3 defines
    the answer by coverage alone; v0 also requires integrity (A1),
    authenticity and semantics. Under the default policy of §9 the results

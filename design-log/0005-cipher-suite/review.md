@@ -16,7 +16,7 @@ No human review yet. Nothing here is accepted.
 The model's own refusals are in `produced.md`. A reviewer should accept or
 reject, separately:
 
-1. The definition in R-0003 §1, which is Paul's wording, not a paraphrase.
+1. The definition in R-0003 §1, which is the sponsor's wording, not a paraphrase.
 2. The split: the suite is data; generate/sign/verify take the suite.
 3. Key exchange left empty for v1, with the existing HPKE suite shown only
    as the thing the code already is.

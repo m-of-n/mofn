@@ -17,7 +17,7 @@ status: open
 The engine merged in mofn#122, and three things kept mofn#65 open: the decisions
 in the 2026-10-20 comment and the unposted C1–C5, `demo/slice.sh`, and the spec
 diffs DL-0016 raised. The human (Chip, GitHub `Ndewedo-Newbury`) said to answer
-as recommended, from the records and the evidence, without waiting for Paul, and
+as recommended, from the records and the evidence, without waiting for the sponsor, and
 to post the answers on #65 as Chip's decisions. The agent was told to:
 
 - give each decision's answer, evidence and rejections, in this entry as well as

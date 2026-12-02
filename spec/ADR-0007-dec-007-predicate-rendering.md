@@ -7,15 +7,15 @@ description: "Accepts DEC-007 option 2 as SPEC-0003 implements it: types carry m
 type: decision
 category: security
 status: accepted
-version: "1.0.0"
+version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-11-07"
-updated: "2026-11-07"
+updated: "2026-12-02"
 decision_makers:
   - role: student
     id: ndewedo-newbury
     authority: >
-      Delegated by the sponsor (paul-lambert) on a Zoom call in October 2026;
+      Delegated by the sponsor on a Zoom call in October 2026;
       ARCH-0001 v0.1.7 front matter. No written sponsor confirmation is
       recorded (DL-0021).
 reviewers: []
@@ -131,3 +131,7 @@ existing signatures and must be detectable as a vocabulary version change.*
 - `ARCH-0001-PROPOSAL-v0.2.0` §5, the filed text of DEC-007 and its test.
 - `draft-mih-scitt-agent-action-capsule-02`: a disposition vocabulary declared
   in prose, an instance of the gap (proposal §5.2).
+
+## Editorial history
+
+- **1.0.1 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.

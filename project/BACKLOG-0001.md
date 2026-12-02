@@ -7,9 +7,9 @@ description: "Task backlog. Each task becomes a GitHub issue; this file is the d
 type: backlog
 category: process
 status: draft
-version: "0.19.3"
+version: "0.19.4"
 date: "2026-09-16"
-updated: "2026-11-30"
+updated: "2026-12-02"
 needs_review: true
 reviewed: false
 canonical_path: project/BACKLOG-0001.md
@@ -92,7 +92,7 @@ merged PRs and the 2026-09-28 decisions (MD-1…MD-7, recorded in `DECISIONS-000
 - **Lane issues mofn#13, #14, #23** — no activity since 2026-09-21/22.
 
 **Overdue sponsor-side and agent actions:** ADR-0002 draft (Claude, was Oct 2);
-DECISIONS-0001 T1-A closure (Claude); Product Spec GAP-6 dates (Paul).
+DECISIONS-0001 T1-A closure (Claude); Product Spec GAP-6 dates (the sponsor).
 
 **Process:** every merge needs one approval and `enforce_admins` is off in both
 repos, so the sponsor is the only path to `main`. Neither student has reviewed
@@ -108,27 +108,27 @@ summary bar). Accept or keep #32's rule — L-035.
 
 | id | task | del | own | sz | status |
 |---|---|---|---|---|---|
-| T-001 | ~~Create GitHub org `m-of-n`~~ — done; DEC-001 accepted 2026-11-06 by `ADR-0006` (it was marked accepted here since 2026-09-21, without an ADR) | D0 | PL | S | done |
-| T-002 | ~~Create `mofn` and `library` repos~~ — done, both public and pushed | D0 | PL | S | done |
+| T-001 | ~~Create GitHub org `m-of-n`~~ — done; DEC-001 accepted 2026-11-06 by `ADR-0006` (it was marked accepted here since 2026-09-21, without an ADR) | D0 | SP | S | done |
+| T-002 | ~~Create `mofn` and `library` repos~~ — done, both public and pushed | D0 | SP | S | done |
 | T-003 | **Fall 2026 deliverables — definition of done.** `PROC-0004`, aligned to D0–D10. Parent issue mofn#28 with sub-issues | D0–D10 | all | L | doing |
 | T-003x | ~~Branch protection~~ — done; residual settings are T-006c | D0 | S1 | S | done |
-| T-004 | `CODEOWNERS` → `/spec/` and `/project/` to PL; both students on the catch-all | D0 | S1 | S | done |
+| T-004 | `CODEOWNERS` → `/spec/` and `/project/` to the sponsor; both students on the catch-all | D0 | S1 | S | done |
 | T-005 | ~~DCO check in CI~~ — done, both repos | D0 | S1 | S | done |
 | T-006 | ~~Issue + PR templates; labels; milestones~~ — done | D0 | S2 | M | done |
-| T-006a | ~~Repo `admin` for both students~~ — done, both repos and the org | D0 | PL | S | done |
-| T-006b | Decide faculty access for Mario Lim (read? admin?) — not yet a collaborator or invitee | D0 | PL | S | todo |
-| T-006c | Turn on `enforce_admins` now a second reviewer exists — still off in both repos (2026-10-05) | D0 | PL | S | todo |
+| T-006a | ~~Repo `admin` for both students~~ — done, both repos and the org | D0 | SP | S | done |
+| T-006b | Decide faculty access for Mario Lim (read? admin?) — not yet a collaborator or invitee | D0 | SP | S | todo |
+| T-006c | Turn on `enforce_admins` now a second reviewer exists — still off in both repos (2026-10-05) | D0 | SP | S | todo |
 | T-006d | ~~**Students review each other's PRs**~~ — done: cross-approvals on #122, #124, #131, #145, #147, #149 (2026-11) | D0 | S1+S2 | S | done |
 | T-007 | ~~`bin/validate-archdoc` in CI~~ — done | D0 | S1 | M | done |
 | T-008 | ~~MkDocs Material site deploying to Pages~~ — done; live at m-of-n.github.io/mofn | D0 | S2 | M | done |
 | T-009 | ~~`library` wired as submodule; `bin/lib-sync` working~~ — done | D0 | S1 | S | done |
 | T-010 | ~~`bin/wt` worktree helper; document in CONTRIBUTING~~ — done | D0 | S1 | S | done |
 | T-011 | ~~Publish draft planning docs to Pages~~ — done | D0 | S2 | S | done |
-| T-012 | ~~**Architecture development** — umbrella~~ — **split 2026-11-06** (mofn#6 closed). Its three questions were answered by ARCH-0002 P6, MD-1 and PROC-0004 §8b; strands 1–3 continue as T-027, T-026 and the library. ADR-0002 accepted (T-029d). The remainder is T-012a/b/c | — | PL | XL | done (split) |
-| T-012a | ~~ARCH-0001 v0.2.0: proposal folded in; §4.2 one form; ARCH corrected to the SPECs, two gaps kept (§5.5)~~ — done: mofn#145 merged 2026-11-08, #134 closed; `DL-0028`, `ADR-0007` | — | Claude→PL | L | done |
+| T-012 | ~~**Architecture development** — umbrella~~ — **split 2026-11-06** (mofn#6 closed). Its three questions were answered by ARCH-0002 P6, MD-1 and PROC-0004 §8b; strands 1–3 continue as T-027, T-026 and the library. ADR-0002 accepted (T-029d). The remainder is T-012a/b/c | — | SP | XL | done (split) |
+| T-012a | ~~ARCH-0001 v0.2.0: proposal folded in; §4.2 one form; ARCH corrected to the SPECs, two gaps kept (§5.5)~~ — done: mofn#145 merged 2026-11-08, #134 closed; `DL-0028`, `ADR-0007` | — | Claude→SP | L | done |
 | T-012b | ~~ARCH-0001 target section: supply chain + archives/library (MD-1); AI agents as motivation only~~ — done: ARCH-0001 0.3.0 §2.3 (mofn#152, DL-0032); #135 closed 2026-11-10 | — | S1+S2 | L | done |
-| T-012c | Delegation: reconcile R-M-10 (boolean) with SPEC-0004 (integer depth + ranges); `may-speak` vs `trust … about` — mofn#136 | — | PL | M | **decided** 2026-11-06 (1a integer depth, 2a `trust … about`; DL-0025); R-M-10 text landed in ARCH-0001 v0.2.0; **done** 2026-11-07: vectors TV-14…20, E-1…E-4 (DL-0031) |
-| T-012x | ~~`design-log/` opened~~ — done; DL-0001 and DL-0002 written | D0 | PL | S | done |
+| T-012c | Delegation: reconcile R-M-10 (boolean) with SPEC-0004 (integer depth + ranges); `may-speak` vs `trust … about` — mofn#136 | — | SP | M | **decided** 2026-11-06 (1a integer depth, 2a `trust … about`; DL-0025); R-M-10 text landed in ARCH-0001 v0.2.0; **done** 2026-11-07: vectors TV-14…20, E-1…E-4 (DL-0031) |
+| T-012x | ~~`design-log/` opened~~ — done; DL-0001 and DL-0002 written | D0 | SP | S | done |
 | T-013 | Agree and commit the cut order (PLAN-0001 §12) — **still not agreed.** #156 merged 2026-11-13 after its approval was dismissed by a `dco` fix push, so 0.7.0 was never signed off. PLAN-0001 **0.7.1** (`DL-0045`) answers rows 6, 7, 10 and 11 by building them — #167 (thresholds), #168 (delegation; T-042 subsumed), #169 (release) — and closes row 3. **Owed:** approval from the sponsor and both students on the 0.7.1 PR or on mofn#7 | D0 | all | S | review — sign-off owed |
 
 ## I1 — Library & research · Oct 1–14 · D1 D2 D3
@@ -142,11 +142,11 @@ summary bar). Accept or keep #32's rule — L-035.
 | T-025 | Report: *context* — **drafted** as `R-0005` (research/0005-context). Synthesis pass over R-001 §1–§6/§11/§12 and R-0004 §8; **no retrieval pass**, stated as a limitation in its `searches.md` | D3 | S1 | L | review |
 | T-026 | Report: *mechanism* — **drafted** as `R-0006` (research/0006-mechanism), v0.3.0. The comparative anatomy of in-toto/DSSE, SCITT/COSE, SPKI, PICS and VC/DID in one frame (§2.2–§2.5; PICS and VC cells marked unsourced, `unverified.md`), the six conditions, all four DEC-002 candidates scored, DEC-004's meet-vs-accumulation evidence. Decides nothing; §3.9 states where the evidence sits relative to MD-3 **and `ADR-0003` D2**, and §3.13 reads conditions (5) and (6) against `SPEC-0002`/`SPEC-0003`. §4.6–§4.7: the accepted core's range algebra, and whether T-042 is subsumed by it — **raised for T-042's owner, not decided**. Owned jointly (#100 assigned to both, 2026-10-20) | D3 | S1+S2 | L | review |
 | T-027 | Report: *uptake/applications* — incl. SPKI and PICS failure-to-adopt — **drafted** as `R-0004` (research/0004-uptake-and-applications), merged in mofn#87 on 2026-10-12. **The row was stale, not the work** | D3 | S2 | L | review |
-| T-028 | Topic notes answered for `namespace-governance`, `canonical-encoding` — canonical-encoding answered; namespace-governance partial (library#128). **5 of 22 topics answered** (artifact-statements, canonical-encoding, delegation-models, sbom, scitt); 12 partial | D3 | PL/S1 | M | doing |
+| T-028 | Topic notes answered for `namespace-governance`, `canonical-encoding` — canonical-encoding answered; namespace-governance partial (library#128). **5 of 22 topics answered** (artifact-statements, canonical-encoding, delegation-models, sbom, scitt); 12 partial | D3 | SP/S1 | M | doing |
 | T-029a | ~~Schema scenarios (3–5, incl. email delegation) and Product Spec personas, GAP-1 (MD-1)~~ — done: `UC-0001`, eight scenarios each with personas, statements, evaluation and failure cases, incl. email delegation (mofn#104, 2026-10-16) | D3 | S1+S2 | M | done |
-| T-029b | Product Spec, PLAN-0002 v0.2 — GAP-4 real sketches (Ndewedo, Oct 14), GAP-6 course dates (PL) | — | PL+S2 | M | doing |
+| T-029b | Product Spec, PLAN-0002 v0.2 — GAP-4 real sketches (Ndewedo, Oct 14), GAP-6 course dates (SP) | — | SP+S2 | M | doing |
 | T-029c | ~~Confirm Tauri for the wallet GUI (MD-7)~~ — **decided 2026-11-09: Python throughout, Tauri withdrawn** (`DECISIONS-0001` item 28, `DL-0038`). MD-7 was never confirmed, and W-6 had already shipped Textual + PyInstaller (#127 §6). `PLAN-0002` §5.1 and `PLAN-0004` §4 updated. **The Textual app is the UI** (`mofn run`); no windowed GUI, W-5 rescoped | D8 | S2 | S | done |
-| T-029d | ADR-0002: accept P2, P3, P5, P6 provisionally (MD-2) — **drafted** (#83, `proposed`); condition 6(b) **met** by ARCH-0002 v0.7.0, condition 6(a) **met** 2026-10-16 (v0.7.1 carries a reviewer, `reviewed: true`). **`SPEC-0003` §7.1 cites P5 by name inside the Definition Publisher conformance class** (ADR-0002 §6a), so a governing spec rests on a draft principle. What is left is the sponsor's call: accept P5 **as amended**, or accept P2/P3/P6 and P5 **as drafted**, holding P5.1/P5.2 for a reader who did not write them | — | ~~Claude~~→**PL** | M | **reopened 2026-11-25** — accepted 2026-11-06 by `ndewedo-newbury` (`ADR-0002` §9, `DL-0024`), then reopened by the sponsor: `ADR-0002` is `proposed`, P2/P3/P6 not binding, P5 held pending review (`ADR-0002` §10, `DL-0057`); owner now the sponsor |
+| T-029d | ADR-0002: accept P2, P3, P5, P6 provisionally (MD-2) — **drafted** (#83, `proposed`); condition 6(b) **met** by ARCH-0002 v0.7.0, condition 6(a) **met** 2026-10-16 (v0.7.1 carries a reviewer, `reviewed: true`). **`SPEC-0003` §7.1 cites P5 by name inside the Definition Publisher conformance class** (ADR-0002 §6a), so a governing spec rests on a draft principle. What is left is the sponsor's call: accept P5 **as amended**, or accept P2/P3/P6 and P5 **as drafted**, holding P5.1/P5.2 for a reader who did not write them | — | ~~Claude~~→**SP** | M | **reopened 2026-11-25** — accepted 2026-11-06 by `ndewedo-newbury` (`ADR-0002` §9, `DL-0024`), then reopened by the sponsor: `ADR-0002` is `proposed`, P2/P3/P6 not binding, P5 held pending review (`ADR-0002` §10, `DL-0057`); owner now the sponsor |
 | T-029e | ~~Close T1-A in DECISIONS-0001 citing MD-1~~ — done 2026-10-10 in DECISIONS-0001 v0.2.0; PLAN-0002 §2 carries MD-1. The row, not the work, was stale | — | Claude | S | done |
 
 ## I2 — Schema + DEC-002 · Oct 15–28 · D4 D5
@@ -156,9 +156,9 @@ summary bar). Accept or keep #32's rule — L-035.
 | T-030 | ~~WP1 — encoding-neutral schema for ARCH-0001 §4 logical types~~ — **closed 2026-11-09, not owed.** The neutral schema was the hedge for a deadlocked DEC-002 (`PLAN-0001` §12 risk 4); ADR-0004 accepted option 5, and `SPEC-0002` Appendix B (CDDL) is the schema. `spec/schema/README.md` is stale | D4 | S1 | L | done (closed) |
 | T-031 | Fixtures: `NameCert`, `AuthzCert` **with threshold subject**, `ArtifactStatement` — in **option 5** (`ADR-0004`). In `spec/vectors/ksa-core/`: threshold TV-9…11 and N-7…10, `NameCert` TV-13 (TV-1/TV-2 never covered it, `SPEC-0002` §8.3), `ArtifactStatement` TV-4; all round-trip in `prototype/wallet/tests`. **The option-2 comparison is not owed** — `ADR-0004` closed MD-3's narrowing on P1. `trusts` distinctness goes to `SPEC-0002` with condition (5) — `DL-0019` | D5 | S1 | L | **review** — waiting on a second reader |
 | T-032 | ~~Score option 5 against option 2 incl. namespace governance~~ — **closed 2026-11-09, not owed:** `ADR-0004` closed MD-3's narrowing on P1 (see T-031) | D5 | S1 | M | done (closed) |
-| T-033 | ~~ADR for DEC-002~~ — done: `ADR-0004` (option 5, KSA-CBOR), ARCH-0001 updated, mofn#117 (2026-10-26) | D5 | PL | M | done |
+| T-033 | ~~ADR for DEC-002~~ — done: `ADR-0004` (option 5, KSA-CBOR), ARCH-0001 updated, mofn#117 (2026-10-26) | D5 | SP | M | done |
 | T-034 | Canonicalization idempotence + round-trip tests in CI — **now also carries P5.1's acceptance test**: reject every RFC 8949 FX-1 negative fixture in one pass, no re-encoding (ARCH-0002 v0.7.0). **In CI already:** N-1…N-11 rejected at their stated step (`tests/test_vectors.py`), encoder reproduces every TBS, decoder never re-encodes, non-canonical inputs rejected (`tests/test_ksa_cbor.py`). **Left:** the full RFC 8949 FX-1 negative set | D5 | S2 | M | doing |
-| T-035 | ~~Resolve R-M-12: requirement row, or ARCH-0002?~~ — ARCH-0002, accepted as P1 via ADR-0001 | — | PL | M | done |
+| T-035 | ~~Resolve R-M-12: requirement row, or ARCH-0002?~~ — ARCH-0002, accepted as P1 via ADR-0001 | — | SP | M | done |
 
 ## I3 — Reduction · Oct 29–Nov 11 · D6 · **DEMO FLOOR**
 
@@ -196,7 +196,7 @@ summary bar). Accept or keep #32's rule — L-035.
 | id | task | del | own | sz | status |
 |---|---|---|---|---|---|
 | T-060 | App download live on Pages, with install docs | D8 | S2 | M | todo |
-| T-061 | Market & applications research | D9 | PL/S2 | L | todo |
+| T-061 | Market & applications research | D9 | SP/S2 | L | todo |
 | T-062 | `LIMITATIONS.md` final — what this does not prove | D10 | all | S | todo |
 | T-063 | Final report | D10 | all | L | todo |
 | T-064 | Demo rehearsals ×3 | D10 | all | M | todo |
@@ -213,9 +213,9 @@ before it runs.**
 | id | task | issue | del | own | sz | status |
 |---|---|---|---|---|---|---|
 | W-1 | ~~**Wallet engine v0**~~ — done: #65 closed 2026-11-04 (PRs #122, #125); `mofn` CLI, KSA-CBOR, V1–V9, six-line verdict, signature checking inside `check` | #65 | D6 | S1 | XL | done |
-| W-2 | **Second domain** — one-page scenario per MD-1 target (supply chain, archives/library) incl. the fail-authorization case and three personas; archives domain file v0 (`record-review`, renderings table, `--lang es`); five-view sketches replacing Product Spec §6.5 | #66 | D6/D8 | PL | L | done — #154 merged 2026-11-10; its approval (davidhsiaotw) was dismissed by a later push and not renewed. APP-0002/0003, `domains/archives/` v0, `--lang`, APP-0004 sketches (DL-0032/0033). Superseded in part by W-2b |
-| W-2b | **Converge the archives vocabularies — starts when W-3 merges.** DV-3 `library-review` (#152, vector) and `archives` v1 (#154, demo) become one published vocabulary (e.g. `library-review` v2 + `summarized`); the demo moves to it with its delegation path; `domains/archives/` retired or regenerated; APP-0003 § Setup/Steps and goldens updated (APP-0003 § *Two archives vocabularies*, DL-0033) | #66 | D6/D8 | PL | M | done — #172 merged 2026-11-16, approved davidhsiaotw. DV-5 `library-review` v2, TV-38…44, E-20…22; `domains/archives/` copies DV-5; demo delegates (DL-0046). **Left:** ARCH-0001 §2.3.2 → DV-5 (propose-arch); APP-0004 redraw in I5 |
-| W-3 | **Delegation with short expiry** — delegation chains (`trust … about` with `may-delegate`; the issue's `may-speak` wording is retired, DL-0025) in `reduce`, intersecting topic *and* validity; expired or out-of-topic → `authorization FAIL` naming the broken link. **Short expiry is the revocation mechanism**; there is no revocation list | #67 | D6 | PL | L | done — #168 merged 2026-11-15, approved davidhsiaotw: wallet 0.7.0, engine (T-065/T-041), `mofn delegate`, `root add --depth`, slice ④–⑥ (DL-0041). Nov 11 missed by 4 days. TUI half is #173 |
+| W-2 | **Second domain** — one-page scenario per MD-1 target (supply chain, archives/library) incl. the fail-authorization case and three personas; archives domain file v0 (`record-review`, renderings table, `--lang es`); five-view sketches replacing Product Spec §6.5 | #66 | D6/D8 | SP | L | done — #154 merged 2026-11-10; its approval (davidhsiaotw) was dismissed by a later push and not renewed. APP-0002/0003, `domains/archives/` v0, `--lang`, APP-0004 sketches (DL-0032/0033). Superseded in part by W-2b |
+| W-2b | **Converge the archives vocabularies — starts when W-3 merges.** DV-3 `library-review` (#152, vector) and `archives` v1 (#154, demo) become one published vocabulary (e.g. `library-review` v2 + `summarized`); the demo moves to it with its delegation path; `domains/archives/` retired or regenerated; APP-0003 § Setup/Steps and goldens updated (APP-0003 § *Two archives vocabularies*, DL-0033) | #66 | D6/D8 | SP | M | done — #172 merged 2026-11-16, approved davidhsiaotw. DV-5 `library-review` v2, TV-38…44, E-20…22; `domains/archives/` copies DV-5; demo delegates (DL-0046). **Left:** ARCH-0001 §2.3.2 → DV-5 (propose-arch); APP-0004 redraw in I5 |
+| W-3 | **Delegation with short expiry** — delegation chains (`trust … about` with `may-delegate`; the issue's `may-speak` wording is retired, DL-0025) in `reduce`, intersecting topic *and* validity; expired or out-of-topic → `authorization FAIL` naming the broken link. **Short expiry is the revocation mechanism**; there is no revocation list | #67 | D6 | SP | L | done — #168 merged 2026-11-15, approved davidhsiaotw: wallet 0.7.0, engine (T-065/T-041), `mofn delegate`, `root add --depth`, slice ④–⑥ (DL-0041). Nov 11 missed by 4 days. TUI half is #173 |
 | W-4 | **Weekly demo slice owner** — grow and run `demo/slice.sh` every Monday, post the output on the issue. Three cases minimum: green, `authorization FAIL`, `integrity FAIL` | #68 | D6 | S2 | M | done — slice runs from a clean clone, 5 cases × 2 codecs; weekly notes Nov 1, Nov 9; Monday cron retired when I3 ended (Nov 11), manual run kept (DL-0029); verdict wording findings → #157 |
 | W-5 | ~~**Mac GUI** — local desktop app~~ **Rescoped 2026-11-09 into `mofn run`** (`DECISIONS-0001` item 28: Textual is the UI). What #69 adds beyond W-6: on every verdict in the Check tab, the **attribute associations** — who signed (key / named principal), topic (domain + type), the subject's digest, and standing (root → delegation → key, or "no standing"). Calls the engine; reimplements no crypto. **Done in wallet 0.9.0** (`DL-0049`): `associations` in `check --format json`, shown in the Check tab; W-7 #179 reuses the shape. #173 adds making chains in the TUI | #69 | D8 | S2 | M | in review |
 | W-6 | **A way in to the engine** — a bare `mofn` prints the menu (= `mofn -h`), `mofn --version`, one line for a missing dependency; `mofn run`, the wallet as a terminal app — forms for keys, trust, sign and check, each showing the command it runs, and a Learn tab that runs nothing; DV-1 ships as the example vocabulary (0.2.0, DL-0023); `key list`, `key export`, `hash` from `gpg`, the rest of `gpg` mapped or left out (DL-0022); `ci.yml` on Linux, macOS and Windows. Chip: `release.yml`, one self-contained build per OS, `SHA256SUMS`, pre-releases (David's half lands as one PR, `feat/w6-tui`, so `main` never holds 0.1.0 and there is no `wallet-v0.1.0`). Prototype only; `src/` stays empty. **S1 done** (#131). **S2 done (#169, `98a89b0`; first pre-release [`wallet-v0.8.1`](https://github.com/m-of-n/mofn/releases/tag/wallet-v0.8.1), 2026-11-16, DL-0043):** `release.yml` builds and smoke-tests per OS, and publishes macOS arm64 and Linux x86-64 on a `wallet-v*` tag with `SHA256SUMS` and build provenance (Windows tested, not published); APP-0005 *Install the wallet* on Pages; README Install section. The first tag is **`wallet-v0.8.1`, not `wallet-v0.2.0`**: a tag runs the `release.yml` of the commit it names, and no earlier commit has one (#127 D1–D5). Owners: David (S1), Chip (S2) | #127 | D6 | S1 engine, S2 release | L | done — S1 #131, S2 #169 + `wallet-v0.8.1` |
@@ -251,10 +251,10 @@ resolved: it is a planning call, not a transcription.
 | L-014 | Trust management publications — deep research gather | #1.7 | S2 | L | todo |
 | L-015 | Implementation search across all records — open source + commercial — 280 of 446 records carry `implementations`, filled in the #45 sweep; no standalone pass yet | #1.3 | S2 | M | doing |
 | L-016 | Organised bibliography for review; confirm the schema supports it — `bin/export` already emits `index/bibliography.md`, CSL-JSON, BibTeX; not organised for review, unpublished (`docs/gaps.md`) | #1.6 | S2 | M | doing |
-| L-017 | Applicability review pass over all records after first summarisation — library#111 merged (partial), **library#132 open** | #1.8 | PL | M | doing |
-| L-018 | ~~Define ingestion **scope**~~ — done: `docs/scope.md`, library#5 merged 2026-09-22 | #1.10 | PL | S | done |
+| L-017 | Applicability review pass over all records after first summarisation — library#111 merged (partial), **library#132 open** | #1.8 | SP | M | doing |
+| L-018 | ~~Define ingestion **scope**~~ — done: `docs/scope.md`, library#5 merged 2026-09-22 | #1.10 | SP | S | done |
 | L-019 | Archive the method research behind `docs/construction.md` — sources were discarded | sponsor | S2 | M | todo |
-| L-020 | ~~Multi-agent ingestion plan~~ — done: PROC-0002, and FX-1 `docs/extraction.md` for spec records | #1.5 | PL | M | done |
+| L-020 | ~~Multi-agent ingestion plan~~ — done: PROC-0002, and FX-1 `docs/extraction.md` for spec records | #1.5 | SP | M | done |
 | L-021 | ~~`mofn/research/` — D3 reports with `sources.md` and `searches.md`~~ — done: R-0001…R-0007, each with both | sponsor | S1 | S | done |
 | L-022 | Promote recurring free tags into `schema/tags.yaml` (rule of three) | #1.6 | S2 | S | todo |
 | L-030 | ~~FX-1 full extraction standard — enforced in CI~~ — library#32 | sponsor | Claude | M | done |
@@ -262,7 +262,7 @@ resolved: it is a planning call, not a transcription.
 | L-032 | ~~SCITT full extraction~~ — done: library#58 merged 2026-10-11; #40 closed | library#40 | S1 | L | done |
 | L-033 | ~~Fill the 264 unwritten scaffolds~~ — done: library#45 closed 2026-11-06 (#95–#124); 0 scaffolds | library#45 | S2 | XL | done |
 | L-034 | ~~YAML reader block scalars, scaffold inventory, duplicate detection~~ — done: library#48 merged 2026-10-05; #43, #35 closed | library#43/#35/#45 → #48 | Claude | M | done |
-| L-035 | **Sponsor decision:** accept library#42's FX-1 carve-out, or keep #32's rule — **in force, never explicitly ruled.** The carve-out is in library `docs/extraction.md` ("Scope amended 2026-10-03 (#8, PR #42)": FX-1 fires on intent to extract, not on contact). library#42 was written by Ndewedo-Newbury and merged 2026-10-05 by the sponsor (`nymble`) **with no review and no comment**. Later work relies on it (DL-0006, DL-0007). The merge is the only act; **owed:** one line from the sponsor accepting it | library#42 | PL | S | review — sponsor to confirm |
+| L-035 | **Sponsor decision:** accept library#42's FX-1 carve-out, or keep #32's rule — **in force, never explicitly ruled.** The carve-out is in library `docs/extraction.md` ("Scope amended 2026-10-03 (#8, PR #42)": FX-1 fires on intent to extract, not on contact). library#42 was written by Ndewedo-Newbury and merged 2026-10-05 by the sponsor (`nymble`) **with no review and no comment**. Later work relies on it (DL-0006, DL-0007). The merge is the only act; **owed:** one line from the sponsor accepting it | library#42 | SP | S | review — sponsor to confirm |
 | L-036 | ~~First student FX-1 extractions — RFC 9804, RFC 8785~~ — done: library#46 merged 2026-10-05 | library#46 | S2 | L | done |
 | L-037 | FX-1 extraction of the R-0006 inventory (VC ×3, DSig, PICS labels, in-toto attestation, RFC 9162, SPKI structure) — 3 of 5 PRs merged | library#89 | — | L | doing |
 | L-038 | FX-1 debt: 19 spec records from the Threat-Radar fold-back | library#69 | — | L | todo |

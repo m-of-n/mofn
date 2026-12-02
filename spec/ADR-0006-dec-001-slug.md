@@ -7,14 +7,14 @@ description: "Accepts DEC-001: GitHub org and working title m-of-n; repository, 
 type: decision
 category: process
 status: accepted
-version: "1.0.0"
+version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-11-06"
-updated: "2026-11-06"
+updated: "2026-12-02"
 decision_makers:
   - role: student
     id: ndewedo-newbury
-    authority: "delegated by the sponsor (paul-lambert) in October 2026; ARCH-0001 v0.1.7 front matter (DL-0021)"
+    authority: "delegated by the sponsor in October 2026; ARCH-0001 v0.1.7 front matter (DL-0021)"
 reviewers: []
 needs_review: false
 reviewed: false
@@ -116,3 +116,7 @@ resolve, and no live document lists DEC-001 as open.*
   `PLAN-0001` and `BACKLOG-0001`.
 - `ARCH-0001` v0.1.9 §1, §2 (G4, NG3), §3.3, §5.1 (R-M-06), §7; `ADR-0002`;
   `ADR-0004`.
+
+## Editorial history
+
+- **1.0.1 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.

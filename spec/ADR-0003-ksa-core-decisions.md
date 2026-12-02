@@ -7,13 +7,13 @@ description: "The decisions the KSA specifications rest on: key-relative, hash-i
 type: decision
 category: security
 status: accepted
-version: "1.0.1"
+version: "1.0.2"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-10-14"
-updated: "2026-10-17"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers: []
 needs_review: false
 reviewed: true
@@ -72,3 +72,7 @@ and converts one-to-one to them for signing (SPEC-0002 §5, §11).
   ARCH-0001/0002/0003 remain the design record; where they differ, the SPEC
   governs and the ARCH document is corrected.
 - ARCH-0003 W-07 is amended by D3.
+
+## Editorial history
+
+- **1.0.2 — 2026-12-02.** Editorial name redaction: personal sponsor identifiers in this file were replaced with the role id `sponsor`, or the parenthetical personal id was dropped from a delegation authority string. No decision changed.
