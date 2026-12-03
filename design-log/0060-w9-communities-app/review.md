@@ -44,6 +44,9 @@ the spec term, which would reopen `ADR-0009`). Build all four flows.
 
 ## Owed
 
-- Code review.
-- #181's acceptance boxes. All five are met by #196, #199 and this change,
-  once they merge.
+- ~~Code review.~~ Done: #201 approved by davidhsiaotw and merged
+  2026-12-01 (`9ca5cdc`).
+- ~~#181's acceptance boxes.~~ All five ticked on 2026-12-01, each with its
+  evidence on the issue. Box 3 (below *k*, the missing members are named)
+  held but no test asserted it. `test_one_member_is_not_enough_in_app_and_cli`
+  now asserts it.

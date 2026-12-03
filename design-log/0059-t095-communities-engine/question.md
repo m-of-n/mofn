@@ -7,7 +7,7 @@ date: "2026-11-29"
 model: "claude-opus-5-5"
 human: ndewedo-newbury
 outcome: "wallet 0.12.0; ADR-0009 accepted; ARCH-0001 0.4.1, SPEC-0002 0.12.1, SPEC-0003 0.4.1, SPEC-0004 0.8.1"
-status: open
+status: complete
 ---
 
 # DL-0059 — question

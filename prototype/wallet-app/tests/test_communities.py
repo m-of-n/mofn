@@ -73,6 +73,10 @@ def test_two_members_agree_in_app_and_cli(town):
 def test_one_member_is_not_enough_in_app_and_cli(town):
     a = town.check(town.stmts["alice"])
     assert a["result"] == "fail" and "threshold-not-met" in a["sentence"]
+    # #181: below k, the verdict names the members that did not count. They
+    # are listed by kid, and kids are random, so the order is not fixed.
+    missing = a["sentence"].split("; not counted: ")[1].removesuffix(" (threshold-not-met)")
+    assert sorted(missing.split(", ")) == ["bob (enrolled by steward)", "dave (enrolled by steward)"]
 
 
 def test_the_anchor_reads_as_k_members(town):
