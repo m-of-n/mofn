@@ -7,7 +7,7 @@ date: "2026-11-29"
 model: "claude-opus-5-5"
 human: ndewedo-newbury
 outcome: "wallet 0.13.0: mofn community commands, check reads held membership, app Communities page; no spec change"
-status: open
+status: complete
 ---
 
 # DL-0060 — question
