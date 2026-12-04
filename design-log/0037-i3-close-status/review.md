@@ -9,7 +9,7 @@ date: "2026-11-12"
 
 **Human input:** Chip caught the agent's error (the floor read as an event)
 and chose option (b). Chip has not reviewed §7.2 line by line. **Review
-pending:** the sponsor (Paul, `nymble`), who owns mofn#31 and the plans.
+pending:** the sponsor (`nymble`), who owns mofn#31 and the plans.
 
 ## Rejected
 

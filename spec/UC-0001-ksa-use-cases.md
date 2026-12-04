@@ -7,13 +7,13 @@ description: "Eight scenarios — release attestation, review panels, archive re
 type: specification
 category: security
 status: draft
-version: "0.2.1"
+version: "0.2.2"
 version_policy: "semver; MINOR = scenario added; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-11-16"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers: []
 needs_review: true
 reviewed: false

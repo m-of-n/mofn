@@ -7,12 +7,12 @@ description: "Survey of the CBOR specification surface, the determinism problem,
 type: research
 category: encoding
 status: draft
-version: "0.1.1"
+version: "0.1.2"
 date: "2026-09-22"
-updated: "2026-09-30"
+updated: "2026-12-02"
 decision_makers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
 reviewers: []
 needs_review: true
 reviewed: false

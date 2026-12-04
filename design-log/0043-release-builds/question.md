@@ -36,7 +36,7 @@ change as the files, not afterwards.
 
 **Second ask, 2026-11-15: amend the PR to the #127 decisions.** After the
 PR was opened, a separate session walked the human through #127's open
-questions, and the human posted the answers on #127 on 2026-11-14 (Paul
+questions, and the human posted the answers on #127 on 2026-11-14 (the sponsor
 confirmed in person):
 <https://github.com/m-of-n/mofn/issues/127#issuecomment-6881640771>.
 The PR, written before that, differed from them on D2–D5. The human chose to

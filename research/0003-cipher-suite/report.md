@@ -7,9 +7,9 @@ description: "What a cipher suite is, what the existing cipher_suite.py actually
 type: research
 category: security
 status: draft
-version: "0.1.0"
+version: "0.1.1"
 date: "2026-10-02"
-updated: "2026-10-02"
+updated: "2026-12-02"
 needs_review: true
 reviewed: false
 canonical_path: research/0003-cipher-suite/report.md
@@ -72,15 +72,15 @@ Nothing. The copies on disk, same filename:
 
 | path | what it is |
 |---|---|
-| `/Users/paul/cb/projects/hpke/cipher_suite.py` | The copy that imports and runs. Git remote `https://github.com/nymble/hpke.git`, branch `master`. Identical bytes to `/Users/paul/code/pl code/git_repo/hpke/cipher_suite.py`. |
-| `/Users/paul/code/Code2019/hpke/cipher_suite.py` | Same HPKE class family, later text of `derive_csi` and `all_supported_suites`. Not the checkout the tests import. |
-| `/Users/paul/code/pl code/git_repo/TIP/tip/cipher_suite.py` | Older ECC suite (`Sweetpea`, `Bitcoin_Suite`). Hash, group, AEAD, compressed points. No `sign`. |
-| `/Users/paul/code/pl code/excess------------/persona/cipher_suite.py` | 2015 bundle. Public-key encodings as separate classes. `hashUaid` slices to 16 bytes. |
-| `/Users/paul/code/pl code/work area/ecc/cipher_suite.py` | 2013 stub. `sign` returns the literal `'asd'`. Does not parse (`PublicKeyPair =` has no value). |
+| `/Users/<sponsor>/cb/projects/hpke/cipher_suite.py` | The copy that imports and runs. Git remote `https://github.com/nymble/hpke.git`, branch `master`. Identical bytes to `/Users/<sponsor>/code/pl code/git_repo/hpke/cipher_suite.py`. |
+| `/Users/<sponsor>/code/Code2019/hpke/cipher_suite.py` | Same HPKE class family, later text of `derive_csi` and `all_supported_suites`. Not the checkout the tests import. |
+| `/Users/<sponsor>/code/pl code/git_repo/TIP/tip/cipher_suite.py` | Older ECC suite (`Sweetpea`, `Bitcoin_Suite`). Hash, group, AEAD, compressed points. No `sign`. |
+| `/Users/<sponsor>/code/pl code/excess------------/persona/cipher_suite.py` | 2015 bundle. Public-key encodings as separate classes. `hashUaid` slices to 16 bytes. |
+| `/Users/<sponsor>/code/pl code/work area/ecc/cipher_suite.py` | 2013 stub. `sign` returns the literal `'asd'`. Does not parse (`PublicKeyPair =` has no value). |
 
 The critique below is of the HPKE module, because that is the only copy that
 is a real suite table and that still runs. The runnable file is
-`/Users/paul/cb/projects/hpke/cipher_suite.py`. The TIP and persona files are
+`/Users/<sponsor>/cb/projects/hpke/cipher_suite.py`. The TIP and persona files are
 cited only to show that signature, encoding, and identity never landed on
 that object. They are not a second design to adopt.
 

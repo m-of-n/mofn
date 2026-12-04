@@ -7,9 +7,9 @@ description: "Whether APP-0001 is complete, and the plan that fills the gaps. Dr
 type: plan
 category: product
 status: draft
-version: "0.7.0"
+version: "0.7.1"
 date: "2026-10-02"
-updated: "2026-11-23"
+updated: "2026-12-02"
 needs_review: true
 reviewed: false
 canonical_path: project/PLAN-0004-application-plan.md
@@ -306,16 +306,16 @@ floor, is not in the engine.
 | item | due | owner | status | evidence |
 |---|---|---|---|---|
 | I1 / D1–D3: library and research reports | Oct 14 | both | done | library repo; `R-0004`, `R-0005`, `R-0006` |
-| §7 one-page scenarios for each §3 application (W-2, #66, T-029a) | Oct 14 | Paul, both | behind | #66 is open; T-029a is still todo; APP-0001 still says "October" |
-| GUI framework (DECISIONS-0001 item 28, T-029c) | Oct 14 | Paul confirms; Ndewedo proposes | done (late) | decided 2026-11-09: Python throughout, the Textual app (`mofn run`) is the UI; Tauri withdrawn; #69 rescoped into `mofn run` (`DL-0038`) |
-| I2 / D4 encoding-neutral schema; D5 DEC-002 ADR | Oct 21 / Oct 28 | David, Paul | done | SPEC-0002; `ADR-0004` accepted 2026-10-25 |
+| §7 one-page scenarios for each §3 application (W-2, #66, T-029a) | Oct 14 | the sponsor, both | behind | #66 is open; T-029a is still todo; APP-0001 still says "October" |
+| GUI framework (DECISIONS-0001 item 28, T-029c) | Oct 14 | the sponsor confirms; Ndewedo proposes | done (late) | decided 2026-11-09: Python throughout, the Textual app (`mofn run`) is the UI; Tauri withdrawn; #69 rescoped into `mofn run` (`DL-0038`) |
+| I2 / D4 encoding-neutral schema; D5 DEC-002 ADR | Oct 21 / Oct 28 | David, the sponsor | done | SPEC-0002; `ADR-0004` accepted 2026-10-25 |
 | §7 engine contract: `check` prints the six-line verdict (W-1, #65) | Oct 28 | David | done | #122, #125; `prototype/wallet` |
 | §7 signature check; tamper and unauthorized-key demos | Nov 11 | David, Ndewedo | done | `check.py` runs V1–V9, including the signature check, before `reduce`; `demo/slice.sh` cases ②, ③, ②′; #68 run of 2026-11-09 at `c84a0e7` was green |
-| I3 / D6 / #31 / #67: delegation in the engine | Nov 11 | David (engine); Paul (rewrite #67 and #31) | behind | `reduce.py` last changed in `b7600fe` (2026-11-01) and is one hop only; #148's `test_delegation.py` uses a test-only walker; #67 still uses retired `may-speak` terms; BACKLOG T-041 and T-065 are todo |
+| I3 / D6 / #31 / #67: delegation in the engine | Nov 11 | David (engine); the sponsor (rewrite #67 and #31) | behind | `reduce.py` last changed in `b7600fe` (2026-11-01) and is one hop only; #148's `test_delegation.py` uses a test-only walker; #67 still uses retired `may-speak` terms; BACKLOG T-041 and T-065 are todo |
 | Issuer revocation (`ADR-0003` D5) | with the floor | David | not started | `check.py` hard-codes `revocations considered` to 0; #67 still says short expiry is the only revocation mechanism |
 | W-6 / #127: menu, `--version`, `mofn run`, CI matrix | Nov 11 | David | done | #131 (`724bb4b`, 2026-11-06) |
 | W-6 / #127: `release.yml`, downloads, README install | Nov 11 | Ndewedo | not started → **done, 2026-11-16** | at Nov 9: no tags; no `.github/workflows/release.yml`. Since: `release.yml`, APP-0005 *Install the wallet* and the README Install section (#169, DL-0043); pre-release [`wallet-v0.8.1`](https://github.com/m-of-n/mofn/releases/tag/wallet-v0.8.1) published 2026-11-16 |
-| I4 / D7 mappings; §7 archives domain through the same path | Nov 25 | David; #66 Paul and Ndewedo | not started | I4 has not begun; #66 is still open. The Oct 14 scenario half of #66 is already behind |
+| I4 / D7 mappings; §7 archives domain through the same path | Nov 25 | David; #66 the sponsor and Ndewedo | not started | I4 has not begun; #66 is still open. The Oct 14 scenario half of #66 is already behind |
 | I5 / D8 five views and packaging; #69 GUI | Dec 1–4 | Ndewedo | not started | #69 unchanged since 2026-10-05 |
 | #68 weekly demo slice | every Monday | Ndewedo | on track for the current cases | `weekly-slice.yml`; automated post on #68, 2026-11-09. Delegation and revocation cases wait on the engine |
 
@@ -330,7 +330,7 @@ has no open pull requests.
 - **Ndewedo (Chip):** add slice cases for delegation and revocation once the
   engine can run them; write `release.yml`, the downloads, and the README
   install section (#127).
-- **Paul:** rewrite #67 and #31 for integer depth, `trust` / `about` /
+- **the sponsor:** rewrite #67 and #31 for integer depth, `trust` / `about` /
   `may-delegate`, and issuer revocation. ~~Confirm or replace decision #28~~ —
   closed 2026-11-09 (`DL-0038`).
 
@@ -423,7 +423,7 @@ keyless) and the changelog section as notes. A pull request that touches the
 wallet runs everything but the publish. The download page is APP-0005
 *Install the wallet*, on Pages.
 
-**Release decisions, 2026-11-14** (#127 comment, Chip; Paul confirmed). None
+**Release decisions, 2026-11-14** (#127 comment, Chip; the sponsor confirmed). None
 accepts a DEC-*.
 
 - **D1 packaging:** one PyInstaller `--onefile` build per OS. No zipapp, not

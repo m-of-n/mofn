@@ -5,9 +5,9 @@ title: "ARCH-0002 changelog"
 type: changelog
 parent: ARCH-0002
 status: active
-version: "0.11.0"
+version: "0.11.1"
 date: "2026-10-15"
-updated: "2026-11-25"
+updated: "2026-12-02"
 canonical_path: spec/ARCH-0002-CHANGELOG.md
 ---
 
@@ -23,6 +23,11 @@ Format: newest first. Versions match the principle document.
 >
 > The 0.6.0 entry below is written **from its own merge commit and PR (#102)**,
 > not reconstructed from the diff, and says so for the same reason.
+
+## 0.11.1 — 2026-12-02
+
+PATCH. Editorial name redaction. Front matter `decision_makers` id for the
+sponsor role is now `sponsor`. No principle text or standing changed.
 
 ## 0.11.0 — 2026-11-25
 

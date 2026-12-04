@@ -14,14 +14,14 @@ status: open
 
 ## The brief
 
-PR mofn#125 ended with six questions for the sponsor (Paul, `nymble`): accept
+PR mofn#125 ended with six questions for the sponsor (`nymble`): accept
 its spec diffs and Chip as a SPEC decision maker; accept §6.3 changing suite 1;
 write A1 and the six-line rule into SPEC-0004; answer A2 and A3; confirm the
 delegation on mofn#116; choose the engine's next work.
 
-The human (David, GitHub `davidhsiaotw`) then reported that **Paul said on a
+The human (David, GitHub `davidhsiaotw`) then reported that **the sponsor said on a
 Zoom call in October 2026** that the team may decide for itself, with no limit:
-Paul, Chip and David may each decide, on anything, and whoever decides carries
+the sponsor, Chip and David may each decide, on anything, and whoever decides carries
 it. The exact date was not given. The agent was asked for the recommended
 answer to each question under that delegation, and for the text, without
 pushing it.

@@ -5,7 +5,7 @@ attestation with a model whose principals are keys, whose names are relative to 
 naming key, whose subjects may be *k*-of-*n*, and whose statements carry meaning
 a person can read.
 
-USF CS690 Master's Project, Fall 2026. Sponsor: Paul Lambert.
+USF CS690 Master's Project, Fall 2026. Sponsor: the project sponsor.
 
 > **This proves origin and integrity. It does not prove truth.**
 > See [LIMITATIONS.md](LIMITATIONS.md).

@@ -1,5 +1,5 @@
 # HPKE_P256_AES_GCM_128, written out as data.
-# Source: class body of /Users/paul/cb/projects/hpke/cipher_suite.py
+# Source: class body of /Users/<sponsor>/cb/projects/hpke/cipher_suite.py
 # and one generateKeyPair() call on 2026-10-02.
 # This is the existing suite, not a proposal to adopt it for statements.
 # Null means the class does not define it.

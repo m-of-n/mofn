@@ -7,10 +7,10 @@ description: "What the demo application does, its commands, and what a user sees
 type: design
 category: product
 status: draft
-version: "0.3.0"
+version: "0.3.1"
 version_policy: "semver; MINOR = command or behaviour added"
 date: "2026-09-22"
-updated: "2026-10-14"
+updated: "2026-12-02"
 decision_makers: []
 reviewers: []
 needs_review: true
@@ -80,7 +80,7 @@ ARCH-0001's `AclEntry` has no speaker.
 
 ```sh
 # domains of discourse — the PICS-like layer
-mofn domain init   supply-chain --key paul.key
+mofn domain init   supply-chain --key alice.key
 mofn domain add-type supply-chain build-provenance \
        --value reproducible:"built reproducibly from published sources" \
        --value attested:"built by an attested pipeline" \
@@ -89,11 +89,11 @@ mofn domain id     supply-chain          # the hash that identifies the SET
 
 # statements
 mofn make  --key tool.key --subject dist/app.pyz \
-           --type paul:build-provenance --claim reproducible   > prov.stmt
-mofn make  --key paul.key --subject-key david.pub \
-           --type paul:name --claim david                      > name.stmt
-mofn make  --key paul.key --subject-key david.pub \
-           --type paul:may-speak \
+           --type alice:build-provenance --claim reproducible   > prov.stmt
+mofn make  --key alice.key --subject-key david.pub \
+           --type alice:name --claim david                      > name.stmt
+mofn make  --key alice.key --subject-key david.pub \
+           --type alice:may-speak \
            --domain supply-chain --topic build-provenance      > deleg.stmt
 
 # checking and reading
@@ -113,7 +113,7 @@ statement  prov.stmt
   authenticity   ok    signature valid under key 9f2a…
   names          ok    no name chain to resolve
   authorization  FAIL  tool.key is not entitled to assert
-                       paul:build-provenance about this subject
+                       alice:build-provenance about this subject
   acceptance     —     not evaluated: authorization failed
   semantics      ok    domain 2104d6d4… resolved, value in range
 

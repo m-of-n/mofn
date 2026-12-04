@@ -13,7 +13,7 @@ wallet-v0.8.1` on the merged commit), checks the pre-release and runs
 `gh attestation verify` on both files from a machine with no checkout. Then
 the BACKLOG W-6 row goes to done and #127 can close.
 
-**Accepted by the human, 2026-11-14 (#127 comment, Paul confirmed):** D1–D5
+**Accepted by the human, 2026-11-14 (#127 comment, the sponsor confirmed):** D1–D5
 as listed in `question.md`. The first draft of this PR was written before
 them and was amended to match; what changed is below.
 

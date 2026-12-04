@@ -4,7 +4,7 @@ id: DL-0001
 title: "ARCH-0001 v0.1.0 genesis"
 date: "2026-09-15"
 model: "unknown — recorded as conversation-brainpool256"
-human: paul-lambert
+human: sponsor
 outcome: "ARCH-0001 v0.1.0, checkpointed"
 status: partial
 ---

@@ -17,7 +17,7 @@ authors:
 decision_makers: []
 reviewers:
   - role: sponsor
-    id: paul-lambert
+    id: sponsor
     pass: "rev.1 reviewed 2026-09-16; three corrections applied in rev.2"
 needs_review: false
 reviewed: false

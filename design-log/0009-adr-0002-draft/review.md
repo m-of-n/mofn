@@ -64,7 +64,7 @@ transcription rule survives — the model applied it too coarsely, to a decision
 that splits into a granted half and a deferred half.
 
 Worse, and the reason this is in `review.md` rather than a footnote: an ADR
-carries `decision_makers`. Filling that field with `paul-lambert` because he
+carries `decision_makers`. Filling that field with a personal id for the sponsor because he
 chaired the meeting where D-2 was taken would be **a forged provenance record
 in a project whose subject is provenance.** The field is empty. The ADR says in
 its `agent_notes` why it is empty, so a future reader does not fill it in as
