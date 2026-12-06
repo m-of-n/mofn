@@ -19,6 +19,11 @@ keys.
 
 Prototype: DEC-004 and DEC-005 are open; do not use real keys.
 
+The first release since 0.11.1. It also includes 0.12.0, which was not
+released on its own: communities and threshold sets in the engine, V8, base
+kind 13 `member`, and the vectors (see the 0.12.0 section of
+`prototype/wallet/CHANGELOG.md`).
+
 **W-9 communities, in the command line and the desktop app** (mofn#181,
 `DL-0060`):
 
@@ -38,6 +43,22 @@ Prototype: DEC-004 and DEC-005 are open; do not use real keys.
   - **Trust** can anchor *any k members of a community*.
   - **Verify** shows members, who enrolled each, sets reached by a hop, and
     co-issued edges.
+
+**W-10 delegation in the desktop app** (mofn#198, #200, `DL-0058`). It was
+merged before 0.12.0 and is first released here:
+
+- A **Delegate** page (ACT, after Sign) runs `mofn delegate` as the active
+  persona: to, claim, values, further depth, valid days, and a masked
+  passphrase. The passphrase never appears in argv, the environment or the
+  status bar. The page lists the delegations the persona gave and received
+  in this wallet, with when each ends and whether it has ended. There is no
+  revoke button: expiry is how a delegation ends (R-O-02).
+- **Verify with it** opens Verify with the delegation. Verify shows the
+  chain, or the broken link, for slice ④–⑥, with the same verdict as
+  `mofn check`.
+- A new Learn page, *Delegation*.
+- Only a single key can delegate. Delegating as a community is W-9's
+  co-signed delegation, above.
 
 ## 0.12.0 — 2026-11-29
 
