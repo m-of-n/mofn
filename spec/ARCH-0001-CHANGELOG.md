@@ -5,15 +5,24 @@ title: "ARCH-0001 changelog"
 type: changelog
 parent: ARCH-0001
 status: active
-version: "0.4.1"
+version: "0.4.2"
 date: "2026-09-15"
-updated: "2026-11-29"
+updated: "2026-12-14"
 canonical_path: spec/ARCH-0001-CHANGELOG.md
 ---
 
 # ARCH-0001 changelog
 
 Format: newest first. Versions match the architecture document.
+
+## 0.4.2 — 2026-12-14
+
+PATCH. Editorial citation fix in §3 item 5 (W3C VC). The entitlement note cited
+VC-JOSE-COSE §3.1.3, *JOSE Header Parameters and JWT Claims*, for a route that
+the note describes as COSE. It now cites §3.3.3, *COSE Header Parameters and CWT
+Claims*, checked against the W3C Recommendation of 13 October 2026. §5.4
+(*Validation*) is unchanged. No requirement or decision changed. Recorded in
+`PLAN-0006` §6.4.
 
 ## 0.4.1 — 2026-11-29
 
