@@ -56,7 +56,6 @@ agent's own, for the reviewer.
 
 ## Owed
 
-- Review of the code and of choices 1–8.
-- The W-9 app: community operations (create, appoint a steward, enroll,
-  accept, leave), the community anchor, delegation as a community, and
-  Verify rows for G-1…G-9.
+- ~~Review of the code and of choices 1–8.~~ Done: #199 approved by
+  davidhsiaotw and merged 2026-11-30 (`25c5273`).
+- ~~The W-9 app.~~ Done in #201 (`DL-0060`), merged 2026-12-01.
