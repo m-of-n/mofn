@@ -36,6 +36,7 @@ nav:
           - "Semester plan": project/PLAN-0003-semester-plan.md
           - "Application plan": project/PLAN-0004-application-plan.md
           - "Draft pitch": project/PLAN-0005-draft-pitch.md
+          - "Test plan": project/PLAN-0007-test-plan.md
       - "Application":
           - "Application design": project/APP-0001-application-design.md
           - "Scenario: supply chain": project/APP-0002-scenario-supply-chain.md

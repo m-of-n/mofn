@@ -2,7 +2,7 @@
 
 # Publishing manifest
 
-49 documents published to [https://m-of-n.github.io/mofn](https://m-of-n.github.io/mofn/).
+50 documents published to [https://m-of-n.github.io/mofn](https://m-of-n.github.io/mofn/).
 
 A document is published because it **exists and declares a status** in its
 front matter — not because someone remembered to add it to a nav list. Set
@@ -52,6 +52,7 @@ front matter — not because someone remembered to add it to a nav list. Set
 | [Key-centric Semantic Attestations — Fall 2026 plan](https://m-of-n.github.io/mofn/project/PLAN-0003-semester-plan/) | `PLAN-0003` | draft ⚠️ | 0.1.0 | 2026-09-28 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0003-semester-plan.md) |
 | [Application plan — local wallet, two domains, verdict first](https://m-of-n.github.io/mofn/project/PLAN-0004-application-plan/) | `PLAN-0004` | draft ⚠️ | 0.7.0 | 2026-11-23 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0004-application-plan.md) |
 | [Draft pitch — the application and the benefit](https://m-of-n.github.io/mofn/project/PLAN-0005-draft-pitch/) | `PLAN-0005` | draft ⚠️ | 0.1.0 | 2026-10-12 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0005-draft-pitch.md) |
+| [Test plan — harnesses, how to run them, and measured coverage](https://m-of-n.github.io/mofn/project/PLAN-0007-test-plan/) | `PLAN-0007` | draft ⚠️ | 0.1.0 | 2026-12-17 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0007-test-plan.md) |
 | [Agents, topics, and the unit of parallel work](https://m-of-n.github.io/mofn/project/PROC-0001-agents-and-topics/) | `PROC-0001` | draft ⚠️ | 0.2.0 | 2026-09-21 | [source](https://github.com/m-of-n/mofn/blob/main/project/PROC-0001-agents-and-topics.md) |
 | [Multi-agent ingestion — fan-out, gates, and what humans actually review](https://m-of-n.github.io/mofn/project/PROC-0002-multi-agent-ingestion/) | `PROC-0002` | draft ⚠️ | 0.3.0 | 2026-10-29 | [source](https://github.com/m-of-n/mofn/blob/main/project/PROC-0002-multi-agent-ingestion.md) |
 | [Team coordination across repositories — lanes, skills, and who opens what](https://m-of-n.github.io/mofn/project/PROC-0003-team-coordination/) | `PROC-0003` | draft ⚠️ | 0.3.0 | 2026-10-01 | [source](https://github.com/m-of-n/mofn/blob/main/project/PROC-0003-team-coordination.md) |
@@ -74,7 +75,7 @@ front matter — not because someone remembered to add it to a nav list. Set
 
 ## Status
 
-⚠️ **35 of 49 published documents are draft or proposed.**
+⚠️ **36 of 50 published documents are draft or proposed.**
 They are public and marked as such. Nothing here is accepted; an open
 `DEC-*` is not settled because it appears on a website.
 
