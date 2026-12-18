@@ -18,6 +18,7 @@ USF CS690 Master's Project, Fall 2026. Sponsor: Paul Lambert.
 | [`ARCH-0001`](spec/ARCH-0001-authorization-attestation.md) | **Architecture — the source of truth.** Read first. |
 | [`SPEC-0001`…`SPEC-0005`](spec/) | The KSA specifications (drafts): architecture, core, definitions, trust evaluation, processes |
 | [`spec/vectors/`](spec/vectors/) | Published test vectors — the interop contract |
+| [`PLAN-0007`](project/PLAN-0007-test-plan.md) | Test plan: every test harness, how to run it, and measured coverage |
 | [`DECISIONS-0001`](project/DECISIONS-0001.md) | Open decision register: what is open, and what it blocks |
 | [`PLAN-0001`](project/PLAN-0001-project-plan.md) · [`BACKLOG-0001`](project/BACKLOG-0001.md) | Execution plan and tasks |
 | [`prototype/wallet/`](prototype/wallet/README.md) | The wallet engine and `mofn` command line |
