@@ -7,7 +7,7 @@ description: "Every automated test harness in mofn and library, what each one ch
 type: plan
 category: process
 status: draft
-version: "0.1.0"
+version: "0.2.0"
 version_policy: "semver; PATCH = editorial or re-measured numbers; MINOR = a harness added or removed"
 date: "2026-12-17"
 updated: "2026-12-17"
@@ -49,8 +49,7 @@ of the vectors as fixtures, and `test_fixtures.py` fails if they drift from
 
 ### 2.1 `prototype/wallet/tests` — engine, codecs, CLI, terminal app
 
-pytest; `pytest.ini` sets `testpaths = tests`. **619 tests** at
-`origin/main` 82b920b. Shared data in `conftest.py`: the vectors, the fixture
+pytest; `pytest.ini` sets `testpaths = tests`. **635 tests.** Shared data in `conftest.py`: the vectors, the fixture
 directory, and `run_mofn()`, which runs the CLI in a subprocess.
 
 | File | Tests | Checks | Spec |
@@ -72,6 +71,7 @@ directory, and `run_mofn()`, which runs the CLI in a subprocess.
 | `test_lang.py` | 9 | `--lang` changes only vocabulary text, never a result or exit code | mofn#66 |
 | `test_menu.py` | 9 | bare `mofn` menu, `--version`, the missing-dependency message | mofn#127 |
 | `test_time.py` | 9 | KSA time forms | SPEC-0002 §4.4 |
+| `test_unlock.py` | 16 | passphrase sources: in-process, first stdin line (CRLF, no newline, extra lines), terminal prompt and its confirmation; empty refused | #65-c2 A3 |
 | `test_community_cli.py` | 6 | communities end to end through the CLI | mofn#181 |
 | `test_fixtures.py` | 1 | fixtures are byte-identical copies of the published vectors | — |
 
@@ -171,6 +171,10 @@ python3 prototype/statements/test_decode.py
 # 2.5 library
 (cd library && for t in bin/test_*.py; do python3 -I "$t" || exit 1; done)
 
+# coverage, with reports in coverage-report/ (§5)
+pip install -r prototype/wallet/requirements-test.txt
+bin/coverage wallet && bin/coverage app
+
 # 2.6 documents
 bin/validate-archdoc && bin/lib-sync --check && (cd library && bin/validate)
 ```
@@ -180,8 +184,9 @@ bin/validate-archdoc && bin/lib-sync --check && (cd library && bin/validate)
 | Workflow | Job | Runs | Required |
 |---|---|---|---|
 | `mofn/.github/workflows/ci.yml` | `docs` | §2.6 | yes |
-| | `wallet` (ubuntu, macos, windows) | §2.1; `mofn --version`; §2.3 (not on Windows: NTFS ignores `chmod 000`) | no |
-| | `wallet-app` (macos) | §2.2; `--self-test` | no |
+| | `wallet` (ubuntu, macos, windows) | §2.1 (under coverage on Ubuntu); `mofn --version`; §2.3 (not on Windows: NTFS ignores `chmod 000`) | no |
+| | `wallet-app` (macos) | §2.2 and `--self-test`, under coverage | no |
+| `mofn/.github/workflows/pages.yml` | `coverage` (wallet on Ubuntu, app on macOS) | `bin/coverage`; reports and badges published on the site | — |
 | | `dco` | sign-off on every commit | yes |
 | `mofn/.github/workflows/release.yml` | per OS | builds `mofn` and the app, runs §2.3 and `--self-test` against the **built** binaries | — |
 | `library/.github/workflows/ci.yml` | `validate` | §2.5 (globbed, so a new suite runs with no edit); `bin/validate`; export and reindex; bibliography completeness; FX-1 gate | no — `library` main has no required checks |
@@ -192,52 +197,82 @@ does not block a merge on its own. Reviewers are expected to look at it.
 
 ## 5. Coverage
 
-Line coverage measured on **2026-12-17** with coverage.py 7.18, Python 3.14,
-macOS, at `mofn` `origin/main` 82b920b and `library` e93e4cd. Test files are
-excluded from the totals.
+### 5.1 How it is measured
+
+`bin/coverage wallet` and `bin/coverage app` run a suite under coverage.py
+and write an HTML report, `coverage.xml`, a badge and a summary table to
+`coverage-report/<suite>/`. Each suite's `.coveragerc` says what is measured:
+
+- **wallet:** `engine/`, `screens/`, `domains/` and `cli.py`. Most CLI tests
+  run `mofn` in a subprocess (`conftest.run_mofn`), so `.coveragerc` sets
+  `patch = subprocess` and the script sets `COVERAGE_FILE` to an absolute
+  path. Without both, `cli.py` read 61% although every command is
+  exercised.
+- **app:** `mofn_app/`. The script runs pytest, then `mofn-wallet
+  --self-test`, which is the only thing that reaches the launcher
+  `mofn_app/main.py`.
+
+Where the numbers are published:
+
+- **Every PR and push:** the `wallet` (Ubuntu leg) and `wallet-app` jobs in
+  `ci.yml` write the table to the job summary and keep the HTML report as a
+  downloadable file of the run.
+- **Every push to `main`:** `pages.yml` publishes the reports at
+  <https://m-of-n.github.io/mofn/coverage/wallet/> and
+  [`…/coverage/app/`](https://m-of-n.github.io/mofn/coverage/app/), and the
+  README badges read `badge.json` from there.
+
+Test files are not counted. No coverage threshold fails a build. §7 says
+why.
+
+### 5.2 Measured
+
+Measured on **2026-12-17** with coverage.py 7.18 on macOS.
 
 | Harness | Code measured | Statements | Missed | **Coverage** |
 |---|---|---:|---:|---:|
-| §2.1 wallet | `engine/` | 2,258 | 231 | **90%** |
+| §2.1 wallet | `engine/` | 2,258 | 164 | **93%** |
+| | `cli.py` | 524 | 32 | **94%** |
 | | `screens/` | 937 | 109 | **88%** |
-| | `cli.py` | 524 | 203 | 61% (undercounted, see below) |
-| | **wallet total** | 3,719 | 543 | **85%** |
-| §2.2 desktop wallet | `mofn_app/` | 2,196 | 248 | **89%** |
+| | `domains/` | 29 | 3 | **90%** |
+| | **wallet total** | 3,748 | 308 | **92%** |
+| §2.2 desktop wallet | `mofn_app/`, with `--self-test` | 2,196 | 213 | **90%** |
+| **Prototype code measured in CI** | | 5,944 | 521 | **91%** |
 | §2.4 spike | `prototype/statements/` | 503 | 273 | 46% (undercounted, see below) |
 | §2.5 library | `library/bin/*.py` | 2,270 | 1,042 | **54%** |
-| **All measured** | | 8,688 | 2,106 | **76%** |
+| **All measured** | | 8,717 | 1,836 | **79%** |
 
-What these numbers mean:
+### 5.3 What is not covered, and why
 
-- **`cli.py` is higher than 61%.** Most CLI tests run `mofn` in a subprocess
-  (`conftest.run_mofn`), and coverage.py does not follow subprocesses unless
-  configured to. Every CLI command is exercised by §2.1 and §2.3. The 61% is
-  what is reached in-process.
-- **The spike is undercounted for the same reason**: its "no encoder
-  imported" check runs in a fresh interpreter.
-- **`mofn_app/main.py` is 0%.** It is the launcher. It is run by
-  `--self-test` and by the release smoke test, which are not measured here.
+- **Wallet, 308 lines:** mostly error paths that need a broken environment
+  (an unreadable wallet, a corrupt key file) and terminal-UI branches in
+  `screens/picker.py` (62%: moving through folders, cancelling). The
+  lowest engine module is `engine/definition.py` at 84%.
+- **App, 213 lines:** dialogs and error messages for failures the CLI
+  already reports, and parts of the launcher that only a packaged build
+  runs.
+- **The spike is undercounted.** Its "no encoder imported" check runs in a
+  fresh interpreter, which is not measured. It is a throwaway, and is not in
+  CI (§2.4).
 - **Library 54% counts only `.py` modules.** Tools with no extension
   (`bin/validate`, `bin/export`, `bin/reindex`) are not counted. They run on
-  every record in CI, but no unit test checks them.
-- **Lowest wallet modules:** `engine/unlock.py` 39%, `screens/picker.py`
-  62%, `engine/communities.py` 78%.
+  every record in CI, but no unit test checks them. The library suites test
+  where a bug shipped, not every tool (§2.5).
 - **Not measured at all:** `mofn/bin/*` (`validate-archdoc`, `lib-sync`,
-  `manifest`, `build-site`, `wt`). They are run in CI on every PR, but have
-  no tests of their own.
+  `manifest`, `build-site`, `wt`, `coverage`). They run in CI on every PR,
+  but have no tests of their own.
 
-To reproduce:
+Line coverage says a line ran, not that its result was checked. The oracle
+for the wallet is the vectors and the SPEC-0004 tables (§1). Coverage only
+shows which code those checks reach.
+
+To reproduce the library figure:
 
 ```sh
-pip install pytest-cov
-(cd prototype/wallet && pytest -q --cov=. --cov-report=term \
-   && coverage report --include='engine/*,screens/*,domains/*,cli.py')
-(cd prototype/wallet-app && QT_QPA_PLATFORM=offscreen pytest -q --cov=mofn_app)
+pip install coverage==7.18.0
 (cd library && for t in bin/test_*.py; do coverage run -a --source=bin "$t"; done \
    && coverage report --omit='bin/test_*')
 ```
-
-CI does not measure coverage yet (§7).
 
 ## 6. Rules for adding a test
 
@@ -261,9 +296,9 @@ CI does not measure coverage yet (§7).
 
 | Gap | Effect | Proposed |
 |---|---|---|
-| No coverage in CI | §5 is a snapshot, and a regression would go unseen | `--cov --cov-report=xml` in the `wallet` and `wallet-app` jobs, uploaded as a CI file; subprocess coverage via `COVERAGE_PROCESS_START` |
+| No coverage threshold | a drop is visible on the job summary and the badge, but nothing fails | add `fail_under` once the numbers have been stable for a few weeks. A threshold set today would be a guess |
 | `wallet` and `wallet-app` are not required checks | a red engine can merge | make them required once Windows is stable |
 | `mofn/bin/*` untested | a validator bug passes every PR silently | small fixture tests for `validate-archdoc` first, since it is the version gate |
-| Library extensionless tools unmeasured | `validate` is the main gate and has no unit tests | run them under coverage in the library CI |
-| `engine/unlock.py` 39% | wrong-passphrase and locked-wallet paths untested | add cases |
+| Library not in the coverage reports | its 54% is measured by hand (§5.3) | `bin/coverage library`, in the library repo's CI |
+| Library extensionless tools unmeasured | `validate` is the main gate and has no unit tests | add unit tests for `validate` |
 | Spike not in CI | none: its fixtures moved to `test_ksa_cbor.py` | keep it out; it is a throwaway |

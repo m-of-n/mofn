@@ -1,0 +1,9 @@
+# Coverage for the desktop wallet (PLAN-0007 §5). Only the app's own code:
+# the engine it drives is measured in prototype/wallet. CI appends the
+# `--self-test` run (`coverage run -a mofn-wallet --self-test`), which is the
+# only thing that reaches the launcher, mofn_app/main.py.
+[run]
+source = mofn_app
+
+[report]
+skip_empty = true
