@@ -19,3 +19,8 @@ prototype/wallet-app/dist/
 # keys written by running the wallet in prototype/wallet/ itself (not fixtures)
 /prototype/wallet/*.pub.stmt
 /prototype/wallet/*.pub.stmt.yaml
+
+# bin/coverage output and coverage.py data
+/coverage-report/
+.coverage
+.coverage.*

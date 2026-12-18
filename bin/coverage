@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# coverage — run a test suite under coverage.py and write its reports.
+#
+#   bin/coverage wallet [OUT]   prototype/wallet: engine, CLI, terminal app
+#   bin/coverage app    [OUT]   prototype/wallet-app: the desktop wallet
+#                               (needs Qt; QT_QPA_PLATFORM=offscreen is set)
+#
+# OUT defaults to coverage-report/ (gitignored). It gets, per suite:
+#   OUT/<suite>/index.html   the line-by-line report
+#   OUT/<suite>/coverage.xml for tools
+#   OUT/<suite>/badge.json   a shields.io endpoint badge
+#   OUT/<suite>/summary.md   the table CI writes to the job summary
+#
+# The suites' .coveragerc files say what is measured and why (PLAN-0007 §5).
+# The wallet's CLI tests run `mofn` in subprocesses, which are measured too:
+# COVERAGE_FILE is absolute so their data does not land in temporary
+# directories. Needs: pip install -r prototype/<suite>/requirements-test.txt
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+suite="${1:-}"
+out="${2:-$ROOT/coverage-report}"
+case "$suite" in
+  wallet) dir="$ROOT/prototype/wallet" ;;
+  app)    dir="$ROOT/prototype/wallet-app"; export QT_QPA_PLATFORM=offscreen ;;
+  *) echo "usage: coverage {wallet|app} [OUT]"; exit 1 ;;
+esac
+mkdir -p "$out/$suite"; out="$(cd "$out/$suite" && pwd)"
+py="${PYTHON:-python3}"
+export COVERAGE_FILE="$out/.coverage"
+cd "$dir"
+"$py" -m coverage erase
+"$py" -m coverage run -m pytest -q -p no:cacheprovider </dev/null
+if [ "$suite" = app ]; then
+  "$py" -m coverage run -a mofn-wallet --self-test </dev/null
+else
+  "$py" -m coverage combine -q
+fi
+"$py" -m coverage report
+"$py" -m coverage xml -q -o "$out/coverage.xml"
+"$py" -m coverage html -q -d "$out" --title "mofn $suite coverage"
+"$py" -m coverage json -q -o "$out/coverage.json"
+"$py" - "$suite" "$out" <<'PY'
+import json, sys
+suite, out = sys.argv[1], sys.argv[2]
+t = json.load(open(f"{out}/coverage.json"))["totals"]
+pct = t["percent_covered"]
+color = "brightgreen" if pct >= 90 else "green" if pct >= 80 else "yellow" if pct >= 70 else "red"
+json.dump({"schemaVersion": 1, "label": f"coverage: {suite}",
+           "message": f"{pct:.0f}%", "color": color}, open(f"{out}/badge.json", "w"))
+open(f"{out}/summary.md", "w").write(
+    f"### Coverage: {suite}\n\n| Statements | Missed | Coverage |\n|---:|---:|---:|\n"
+    f"| {t['num_statements']} | {t['missing_lines']} | **{pct:.1f}%** |\n")
+PY
+rm -f "$out/coverage.json"
+echo "coverage: $suite reports in $out"

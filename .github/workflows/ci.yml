@@ -42,9 +42,23 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: wallet engine tests (prototype/wallet, mofn#65)
+        # Coverage is measured on Ubuntu only (PLAN-0007 §5): one number,
+        # and the other two OS keep the plain run they always had.
+        if: runner.os != 'Linux'
         run: |
           pip install -q -r prototype/wallet/requirements.txt
           pytest -q prototype/wallet
+      - name: wallet engine tests with coverage (bin/coverage, PLAN-0007 §5)
+        if: runner.os == 'Linux'
+        env: {PYTHON: python}
+        run: |
+          pip install -q -r prototype/wallet/requirements-test.txt
+          bin/coverage wallet coverage-report
+          cat coverage-report/wallet/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: keep the wallet coverage report
+        if: runner.os == 'Linux' && !cancelled()
+        uses: actions/upload-artifact@v4
+        with: {name: coverage-wallet, path: coverage-report/wallet/, if-no-files-found: ignore, include-hidden-files: false}
       - name: menu and version (mofn#127)
         run: |
           python prototype/wallet/mofn --version
@@ -62,13 +76,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - name: app tests (pytest-qt, offscreen) and self-test
-        working-directory: prototype/wallet-app
-        env: {QT_QPA_PLATFORM: offscreen}
+      - name: app tests (pytest-qt, offscreen) and self-test, with coverage
+        # bin/coverage runs pytest and then `mofn-wallet --self-test`, both
+        # measured (PLAN-0007 §5).
+        env: {PYTHON: python}
         run: |
-          python -m pip install -q -r requirements-test.txt
-          pytest -q
-          python mofn-wallet --self-test
+          python -m pip install -q -r prototype/wallet-app/requirements-test.txt
+          bin/coverage app coverage-report
+          cat coverage-report/app/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: keep the app coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: {name: coverage-app, path: coverage-report/app/, if-no-files-found: ignore, include-hidden-files: false}
   dco:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'

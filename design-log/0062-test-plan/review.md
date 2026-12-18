@@ -7,9 +7,9 @@ date: "2026-12-17"
 
 # DL-0062 — review
 
-**Human decision:** documentation only. *Rejected (for this change):* adding
-coverage to CI, wiki pages, raising library coverage. They are listed as
-gaps in PLAN-0007 §7, not done.
+**Human decisions:** first, documentation only; wiki pages and library
+coverage were left out (PLAN-0007 §7). Then, in the same PR, coverage in CI
+with a badge, subprocess coverage, and the `unlock.py` tests.
 
 **Not yet reviewed:** the document text and the numbers.
 
@@ -36,3 +36,23 @@ gaps in PLAN-0007 §7, not done.
    throwaway. Moving it would claim the wallet's tag language and envelope
    choices are the product's. That needs an ADR and an ARCH-0001 change, not
    a `git mv`.
+6. **Subprocess coverage, not fewer subprocesses.** *Rejected:* rewriting
+   the CLI tests to call `cli.main()` in-process. That would raise the number
+   by testing something other than what a user runs: `mofn` as a program,
+   with its own `sys.path`, stdin and exit code.
+7. **Badges from the Pages site.** *Rejected:* a third-party coverage
+   service (Codecov, Coveralls), which needs an account, a token and sends
+   the code's line data off GitHub. *Rejected:* committing a badge file from
+   CI, which needs a write token and adds a commit per push. The site already
+   deploys on every push to `main`, so the report and `badge.json` ride
+   along.
+8. **No `fail_under`.** *Rejected:* a threshold now. The numbers have one
+   day of history, and a threshold set on that is a guess that will either
+   never fire or fire on noise.
+9. **Coverage on one OS per suite.** Windows and macOS keep the plain
+   wallet run. *Rejected:* three wallet numbers that differ only by
+   platform-specific branches.
+10. **`unlock.py` tested with `getpass` replaced.** The CLI tests always
+    use `--passphrase-stdin`, so the prompt paths were never reached.
+    *Rejected:* driving a real TTY (`pexpect`), a new dependency for six
+    lines.

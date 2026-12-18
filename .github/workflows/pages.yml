@@ -5,7 +5,33 @@ on:
 permissions: {contents: read, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
+  coverage:
+    # The coverage reports and badges on the site (/coverage/<suite>/,
+    # PLAN-0007 §5). The app needs macOS. A red suite does not stop the site
+    # from publishing; its report is then missing, and so is its badge.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: wallet, dir: prototype/wallet, os: ubuntu-latest}
+          - {suite: app, dir: prototype/wallet-app, os: macos-latest}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - env: {PYTHON: python}
+        run: |
+          python -m pip install -q -r ${{ matrix.dir }}/requirements-test.txt
+          bin/coverage ${{ matrix.suite }} coverage-report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.suite }}
+          path: coverage-report/${{ matrix.suite }}/
   build:
+    needs: coverage
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,6 +40,16 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -r requirements-docs.txt   # pinned; same file as ci.yml
       - run: bin/build-site
+      - name: coverage reports into the site
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: {pattern: coverage-*, path: coverage-dl}
+      - run: |
+          mkdir -p site/coverage
+          for d in coverage-dl/coverage-*; do
+            [ -d "$d" ] && cp -R "$d" "site/coverage/${d##*/coverage-}"
+          done
+          true
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
   deploy:

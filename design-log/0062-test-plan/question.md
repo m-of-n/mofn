@@ -6,7 +6,7 @@ title: "PLAN-0007: one test plan for every harness in mofn and library, with mea
 date: "2026-12-17"
 model: "claude-opus-5-5"
 human: ndewedo-newbury
-outcome: "PLAN-0007 0.1.0 (draft); README links it; no code, CI or spec change"
+outcome: "PLAN-0007 0.1.0 (draft, mofn#210), 0.2.0; bin/coverage; coverage in ci.yml and on the site; test_unlock.py; no engine or spec change"
 status: open
 ---
 
@@ -34,3 +34,8 @@ Context the agent read:
 
 The agent ran every suite under coverage.py at `origin/main` 82b920b and
 `library` e93e4cd.
+
+**Second request, same PR.** The agent explained why coverage is not 100%
+and what an automated test harness is, and offered: coverage in CI with a
+README badge, subprocess coverage for the CLI, and tests for
+`engine/unlock.py` (39%). **Human: "yes and the optional step".**

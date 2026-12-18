@@ -1,5 +1,9 @@
 # m-of-n
 
+[![ci](https://github.com/m-of-n/mofn/actions/workflows/ci.yml/badge.svg)](https://github.com/m-of-n/mofn/actions/workflows/ci.yml)
+[![coverage: wallet](https://img.shields.io/endpoint?url=https%3A%2F%2Fm-of-n.github.io%2Fmofn%2Fcoverage%2Fwallet%2Fbadge.json)](https://m-of-n.github.io/mofn/coverage/wallet/)
+[![coverage: app](https://img.shields.io/endpoint?url=https%3A%2F%2Fm-of-n.github.io%2Fmofn%2Fcoverage%2Fapp%2Fbadge.json)](https://m-of-n.github.io/mofn/coverage/app/)
+
 **Key-centric Semantic Attestations (KSA).** Authorization, local names, and artifact
 attestation with a model whose principals are keys, whose names are relative to a
 naming key, whose subjects may be *k*-of-*n*, and whose statements carry meaning
@@ -18,7 +22,7 @@ USF CS690 Master's Project, Fall 2026. Sponsor: Paul Lambert.
 | [`ARCH-0001`](spec/ARCH-0001-authorization-attestation.md) | **Architecture — the source of truth.** Read first. |
 | [`SPEC-0001`…`SPEC-0005`](spec/) | The KSA specifications (drafts): architecture, core, definitions, trust evaluation, processes |
 | [`spec/vectors/`](spec/vectors/) | Published test vectors — the interop contract |
-| [`PLAN-0007`](project/PLAN-0007-test-plan.md) | Test plan: every test harness, how to run it, and measured coverage |
+| [`PLAN-0007`](project/PLAN-0007-test-plan.md) | Test plan: every test harness, how to run it, and measured coverage ([wallet](https://m-of-n.github.io/mofn/coverage/wallet/), [app](https://m-of-n.github.io/mofn/coverage/app/) reports) |
 | [`DECISIONS-0001`](project/DECISIONS-0001.md) | Open decision register: what is open, and what it blocks |
 | [`PLAN-0001`](project/PLAN-0001-project-plan.md) · [`BACKLOG-0001`](project/BACKLOG-0001.md) | Execution plan and tasks |
 | [`prototype/wallet/`](prototype/wallet/README.md) | The wallet engine and `mofn` command line |
@@ -90,6 +94,7 @@ git clone --recurse-submodules https://github.com/m-of-n/mofn
 cd mofn && bin/lib-sync --check && bin/validate-archdoc
 pip install -r prototype/wallet/requirements.txt
 cd prototype/wallet && python -m pytest -q        # engine tests
+cd ../.. && bin/coverage wallet                   # the same, with a coverage report
 cd ../.. && demo/slice.sh                         # the demo
 ```
 
