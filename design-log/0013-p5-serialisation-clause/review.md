@@ -32,7 +32,7 @@ change that records it — not a week later.
 **T-029d asked, on its face, for an acceptance. The model did not make one.**
 
 The row reads *"ADR-0002: accept P2, P3, P5, P6 provisionally (MD-2)"*, is
-owned `Claude→PL`, and was eleven days overdue. The literal reading is an
+owned `Claude→SP`, and was eleven days overdue. The literal reading is an
 instruction to accept. It was declined, on three grounds that agree:
 
 1. **There is nothing left to grant provisionally.** MD-2 granted exactly that

@@ -37,6 +37,7 @@ nav:
           - "Application plan": project/PLAN-0004-application-plan.md
           - "Draft pitch": project/PLAN-0005-draft-pitch.md
           - "IETF-style rewrite plan": project/PLAN-0006-ietf-rewrite-plan.md
+          - "Test plan": project/PLAN-0007-test-plan.md
       - "Application":
           - "Application design": project/APP-0001-application-design.md
           - "Scenario: supply chain": project/APP-0002-scenario-supply-chain.md

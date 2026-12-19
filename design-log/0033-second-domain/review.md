@@ -68,7 +68,7 @@ confirmed the `--lang` decision.
 - **Accepting `--lang ES` and folding the case.** SPEC-0003 keys language
   maps in canonical case, and the definitions are checked with the same
   pattern. One rule, refused clearly (exit 2), seemed better than two.
-- **Naming the archetypes after the team** (PLAN-0002 §2.2 used Paul,
+- **Naming the archetypes after the team** (PLAN-0002 §2.2 used the sponsor,
   David, Ndewedo). PLAN-0002 §2.1 separates role, persona and archetype, and
   real names blur them. The archetypes are invented.
 - **A Delegation view as a sixth view.** PLAN-0002 §6.5 had one. PLAN-0004

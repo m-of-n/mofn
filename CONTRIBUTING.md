@@ -82,7 +82,7 @@ template asks for exactly that.
 - One approving review to merge, from any code owner, on every path. The
   students are both Owners and review each other.
 - `CODEOWNERS` lists all three owners on the catch-all and narrows no path.
-  Request Paul's review on normative surfaces (`spec/**`) by hand; nothing
+  Request the sponsor's review on normative surfaces (`spec/**`) by hand; nothing
   enforces it.
 - Comment on the line, not in Slack or SMS. A line comment survives; a text does
   not.

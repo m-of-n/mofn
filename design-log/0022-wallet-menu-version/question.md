@@ -14,10 +14,10 @@ status: open
 
 ## The brief
 
-Paul's comment on the W-1 engine: there is no guide, and nothing to download.
+The sponsor's comment on the W-1 engine: there is no guide, and nothing to download.
 David opened mofn#127 (W-6) from it, then told the agent: "I created an issue
 #127, need to update previous wallet engine as it is not completed said by
-Paul".
+the sponsor".
 
 #127 splits the work. David owns the engine: the menu, `--version`, `mofn run`
 and the `ci.yml` matrix. Chip owns `release.yml`, the builds and the README
@@ -60,7 +60,7 @@ The agent diffed the issue's two last versions through GitHub's edit history
 (`userContentEdits`, 02:19 against 02:42, 2026-11-05). Only one thing changed:
 
 - **Three new commands:** `key list` (like `gpg -k`, `-K`,
-  `--fingerprint`; "Paul asked for key listing"), `key export LABEL` (like
+  `--fingerprint`; "the sponsor asked for key listing"), `key export LABEL` (like
   `--export`) and `hash FILE` (like `--print-md SHA256`). Each prints text
   and takes `--format json`.
 - **Their menu rows.**

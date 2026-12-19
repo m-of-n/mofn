@@ -21,7 +21,7 @@ Review of the code is pending on the PR.
   items below are not §7 decisions, and there is no ADR. **Nothing here relies on
   the delegation**, and it would not stretch to them.
 - **What they are.** W-1 implementation decisions, taken by Chip because the
-  human asked and the engine needs answers. A1 was addressed to Paul, the C-items
+  human asked and the engine needs answers. A1 was addressed to the sponsor, the C-items
   were held for him, and the engine's owner is David. Any of them can be reversed
   in review.
 - **Spec text: accepted 2026-11-03 by `ndewedo-newbury`.** It was proposal only
@@ -102,7 +102,7 @@ hand-written one.
 
 **For the sponsor.** §6.1 calls a suite "an immutable registry entry" and lists
 verification rules in it. This changes suite 1's rules, which is defensible only
-because the draft is `0.x`. Paul's call.
+because the draft is `0.x`. The sponsor's call.
 
 ### C2, C3, C5 — not identified
 
@@ -121,7 +121,7 @@ below under their own numbers. David holds the notes.
 | **1a** target spelling | one-key map named by the target type, in §11.3 | what the codec does; TV-1…8 round-trip key, digest, statement and definition targets, and tests cover locator and description | a `type:` field in the map: longer, and §11.2's printed `{digest: …}` already has this shape |
 | **1b** text that reads as `'0x…'` in a generic value | refuse to convert; the statement stays valid in binary; §11.1 notes the exception | `test_text_that_looks_like_bytes_is_refused_in_a_value`. Only generic `value` slots are affected | an escape syntax: invented, and maps are legal values, so a wrapper collides with them. Banning such text at V7: changes which binary statements are valid in order to suit a view of them. Silently reading it as bytes: the form would no longer be exact |
 | **2** torsion | see C4 | | |
-| **3** answer is yes only if all six lines pass | keep for v0. **No spec diff** | the only divergence from §10.2 is a key known only from an envelope `pub`, where §10.2 says yes while the authenticity line fails. Answering no is the safe side | changing §10.2 here: it changes an evaluation result, so it is Paul's. Relaxing the engine to §10.2: a yes beside a failed line |
+| **3** answer is yes only if all six lines pass | keep for v0. **No spec diff** | the only divergence from §10.2 is a key known only from an envelope `pub`, where §10.2 says yes while the authenticity line fails. Answering no is the safe side | changing §10.2 here: it changes an evaluation result, so it is the sponsor's. Relaxing the engine to §10.2: a yes beside a failed line |
 | **4** golden ③ fixes the flip | flip that byte: first byte → `X`. No placeholder | the slice's ③ matches the golden byte for byte | a golden placeholder: a weaker comparison for no gain |
 | **5** which YAML | YAML 1.2 core, restricted to what a 1.1 parser reads the same way; quote the Appendix A value | `produced.md` table. The form's rules already reject what makes the versions differ | declaring 1.1: `yes` becomes a boolean, and §11 would bless the older semantics. Plain 1.2 with a 1.2 parser: a new dependency to accept one unquoted `?`, and a 1.1 tool would still misread the same files |
 

@@ -5,9 +5,9 @@ title: "ARCH-0001 changelog"
 type: changelog
 parent: ARCH-0001
 status: active
-version: "0.4.2"
+version: "0.4.3"
 date: "2026-09-15"
-updated: "2026-12-14"
+updated: "2026-12-18"
 canonical_path: spec/ARCH-0001-CHANGELOG.md
 ---
 
@@ -15,7 +15,7 @@ canonical_path: spec/ARCH-0001-CHANGELOG.md
 
 Format: newest first. Versions match the architecture document.
 
-## 0.4.2 — 2026-12-14
+## 0.4.3 — 2026-12-18
 
 PATCH. Editorial citation fix in §3 item 5 (W3C VC). The entitlement note cited
 VC-JOSE-COSE §3.1.3, *JOSE Header Parameters and JWT Claims*, for a route that
@@ -23,6 +23,13 @@ the note describes as COSE. It now cites §3.3.3, *COSE Header Parameters and CW
 Claims*, checked against the W3C Recommendation of 13 October 2026. §5.4
 (*Validation*) is unchanged. No requirement or decision changed. Recorded in
 `PLAN-0006` §6.4.
+
+## 0.4.2 — 2026-12-02
+
+PATCH. Editorial name redaction. Front matter `decision_makers` id for the
+sponsor role is now `sponsor`. No requirement or decision changed. The same
+personal id was dropped from the 0.1.4 historical entry below; that entry's
+substance is unchanged.
 
 ## 0.4.1 — 2026-11-29
 
@@ -259,7 +266,7 @@ agent drafted the text. Recorded in `DL-0028`.
 ## 0.1.4 — 2026-10-25
 
 - Front matter only. `decision_makers` was empty; it now names the sponsor
-  (`paul-lambert`) and **`ndewedo-newbury`, by the sponsor's delegation of
+  and **`ndewedo-newbury`, by the sponsor's delegation of
   2026-10-25**, scoped to the open decisions in §7. The sponsor offered either
   adding the delegate or dropping the field; the field was kept, because §9.2
   acceptance has to name who accepted.

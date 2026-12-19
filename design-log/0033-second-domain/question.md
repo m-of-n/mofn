@@ -26,7 +26,7 @@ The human then said, in three messages:
 3. "Then complete the five sketches once the scenarios are done, then update
    plan 0002."
 
-Context the agent had: mofn#66's body and comments (the owner is Paul,
+Context the agent had: mofn#66's body and comments (the owner is the sponsor,
 @nymble), PLAN-0004, PLAN-0002 §2 and §6.5, the wallet README and engine at
 0.2.1, the ksa-core vector generator, and DL-0031.
 

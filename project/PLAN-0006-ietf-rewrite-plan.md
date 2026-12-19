@@ -7,9 +7,9 @@ description: "Repo-side plan for rewriting SPEC-0001..0005, ARCH and ADR content
 type: plan
 category: product
 status: draft
-version: "0.1.0"
+version: "0.1.1"
 date: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-18"
 needs_review: true
 reviewed: false
 canonical_path: project/PLAN-0006-ietf-rewrite-plan.md
@@ -162,7 +162,7 @@ pages cite it. *history*: not carried; left in place unchanged.
 | `SPEC-0004` KSA Trust Evaluation | draft, 0.8.1 | §1–4, 5.1–5.2, 6–11, 14 → KSA-EVAL; §5.3–5.4 → KSA-GROUPS §1–2; Appendix A → KSA-VECTORS §4 | carry (split) |
 | `SPEC-0005` KSA Processes | draft, 0.1.0 | → KSA-GROUPS §3–4, marked proposed (the source is 0.1.0) | carry |
 | `UC-0001` Use cases | draft, 0.2.1 | → KSA-ARCH Appendix A; traceability → KSA-VECTORS §7 | carry |
-| `ARCH-0001` Authorization and attestation | draft, 0.4.2 (0.4.1 on main) | §1, §4–5 → KSA-ARCH §1, §4; requirements (R-*) → KSA-VECTORS §7; §2.3, §3 rationale only; §6 interchange matrix → KSA-COSE §1; §7 DEC-001..007 → ADRs (DEC-005 → KSA-COSE, DEC-007 → KSA-DEFS); §8–10 not carried | carry (split) |
+| `ARCH-0001` Authorization and attestation | draft, 0.4.3 (0.4.2 on main) | §1, §4–5 → KSA-ARCH §1, §4; requirements (R-*) → KSA-VECTORS §7; §2.3, §3 rationale only; §6 interchange matrix → KSA-COSE §1; §7 DEC-001..007 → ADRs (DEC-005 → KSA-COSE, DEC-007 → KSA-DEFS); §8–10 not carried | carry (split) |
 | `ARCH-0001-CHANGELOG` | active, 0.4.1 | not carried | history |
 | `ARCH-0001-PROPOSAL-v0.2.0`, `-v0.4.0` | superseded | not carried | history (2 files) |
 | `ARCH-0002` Key-relative naming | draft, 0.11.0 | P1, P5.1–P5.2 → KSA-ARCH §3 and KSA-FORMAT §2; P2, P3, P6, P4, P7, DEC-008, DEC-009 rationale only (reopened or open) | carry (part) |
@@ -481,7 +481,7 @@ engine does not meet it.
 
 ARCH-0001 cited VC-JOSE-COSE §3.1.3 (*JOSE Header Parameters and JWT Claims*) for
 the COSE enveloping route. The COSE counterpart is §3.3.3 (*COSE Header Parameters
-and CWT Claims*). ARCH-0001 0.4.2 corrects it. The cites to §5.1, §5.3 and §5.4 were
+and CWT Claims*). ARCH-0001 0.4.3 corrects it. The cites to §5.1, §5.3 and §5.4 were
 checked against the same text and stand. Suite 8's context in SPEC-0002 is **not**
 changed.
 
@@ -505,7 +505,7 @@ picks neither, and the text above uses only the abbreviation KSA.
 ### 6.7 Also noticed
 
 The last line of ARCH-0001 reads "End of ARCH-0001 v0.3.4"; the document is at
-0.4.2. Editorial; left alone here.
+0.4.3. Editorial; left alone here.
 
 ---
 

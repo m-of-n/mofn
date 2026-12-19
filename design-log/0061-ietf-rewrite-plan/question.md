@@ -6,7 +6,7 @@ title: "Repo side of the IETF-style specification rewrite — plan, mapping, lic
 date: "2026-12-14"
 model: "Grok Bot (AI agent)"
 human: sponsor
-outcome: "PLAN-0006 0.1.0 (draft), ARCH-0001 0.4.2 (VC-JOSE-COSE citation §3.1.3 → §3.3.3), a README reuse-and-attribution paragraph. No page written, no ADR accepted, no issue opened, SPEC-0002 suite 8 unchanged."
+outcome: "PLAN-0006 0.1.0 (draft), ARCH-0001 0.4.3 (VC-JOSE-COSE citation §3.1.3 → §3.3.3), a README reuse-and-attribution paragraph. No page written, no ADR accepted, no issue opened, SPEC-0002 suite 8 unchanged."
 status: open
 ---
 

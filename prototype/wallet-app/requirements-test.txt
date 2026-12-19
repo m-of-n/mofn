@@ -2,3 +2,4 @@
 # (QT_QPA_PLATFORM=offscreen).
 -r requirements.txt
 pytest-qt==4.5.0
+coverage==7.18.0

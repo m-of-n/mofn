@@ -4,7 +4,7 @@ id: DL-0003
 title: "CBOR reference sweep — 51 library records and RPT-0001"
 date: "2026-09-22"
 model: "claude-opus-5"
-human: paul-lambert
+human: sponsor
 outcome: "library/ +51 records, 2 topics; research/0001-cbor/ (RPT-0001). No ADR — DEC-002 untouched."
 status: complete
 ---

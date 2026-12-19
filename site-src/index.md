@@ -5,7 +5,7 @@ attestation with a model whose principals are keys, whose names are relative to
 a naming key, whose subjects may be *k*-of-*n*, and whose statements carry
 meaning a person can read.
 
-USF CS690 Master's Project, Fall 2026. Sponsor: Paul Lambert.
+USF CS690 Master's Project, Fall 2026. Sponsor: the project sponsor.
 Code is licensed Apache-2.0 and documentation CC-BY-4.0 (see the
 [repository](https://github.com/m-of-n/mofn)); the reference library is a
 separate repository with its own terms.

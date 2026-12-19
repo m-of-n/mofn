@@ -1,0 +1,17 @@
+# Coverage for the wallet engine and CLI (PLAN-0007 §5).
+# Most CLI tests run `mofn` in a subprocess (tests/conftest.py run_mofn), so
+# `patch = subprocess` measures those processes too; without it cli.py reads
+# ~60% although every command is exercised. Set COVERAGE_FILE to an absolute
+# path: subprocesses run in temporary directories and would otherwise write
+# their data there.
+[run]
+patch = subprocess
+parallel = true
+include =
+    */prototype/wallet/engine/*
+    */prototype/wallet/screens/*
+    */prototype/wallet/domains/*
+    */prototype/wallet/cli.py
+
+[report]
+skip_empty = true
