@@ -1,0 +1,3 @@
+-r requirements.txt
+# Coverage (bin/coverage, PLAN-0007 §5). 7.10+ for `patch = subprocess`.
+coverage==7.18.0
