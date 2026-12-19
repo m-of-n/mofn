@@ -5,13 +5,13 @@ not ingested as records.
 
 ## Code
 
-- `/Users/paul/cb/projects/hpke/cipher_suite.py` — imported. `derive_csi` raised `NameError`. `all_supported_suites` returned `None`. One key pair generated per class in `supported_cipher_suites`.
+- `/Users/<sponsor>/cb/projects/hpke/cipher_suite.py` — imported. `derive_csi` raised `NameError`. `all_supported_suites` returned `None`. One key pair generated per class in `supported_cipher_suites`.
 - Same checkout: `dh_group.py`, `aead.py`, `kdf.py`, `persona.py`, `test_hpke.py`, `README.md`.
-- `/Users/paul/code/Code2019/hpke/cipher_suite.py` — read. Later `derive_csi` / `all_supported_suites`. Not imported.
-- `/Users/paul/code/pl code/git_repo/hpke/cipher_suite.py` — same SHA-256 as the projects checkout (`2f1607c0a43b…`).
-- `/Users/paul/code/pl code/git_repo/TIP/tip/cipher_suite.py` and `test_cipher_suite.py` — read.
-- `/Users/paul/code/pl code/excess------------/persona/cipher_suite.py` — read.
-- `/Users/paul/code/pl code/work area/ecc/cipher_suite.py` — read. Does not parse.
+- `/Users/<sponsor>/code/Code2019/hpke/cipher_suite.py` — read. Later `derive_csi` / `all_supported_suites`. Not imported.
+- `/Users/<sponsor>/code/pl code/git_repo/hpke/cipher_suite.py` — same SHA-256 as the projects checkout (`2f1607c0a43b…`).
+- `/Users/<sponsor>/code/pl code/git_repo/TIP/tip/cipher_suite.py` and `test_cipher_suite.py` — read.
+- `/Users/<sponsor>/code/pl code/excess------------/persona/cipher_suite.py` — read.
+- `/Users/<sponsor>/code/pl code/work area/ecc/cipher_suite.py` — read. Does not parse.
 - This repo, `origin/main` at `0ea374c`: `project/APP-0001-application-design.md`, `project/PLAN-0004-application-plan.md`, `project/DECISIONS-0001.md` (DEC-002 still open), `prototype/statements/statement.py`, `CLAUDE.md`. No `cipher_suite.py`.
 
 ## Standards

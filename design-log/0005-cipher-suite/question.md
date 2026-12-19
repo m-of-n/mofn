@@ -13,13 +13,13 @@ status: open
 
 ## Context supplied
 
-Paul's definition of a cipher suite, quoted in the task and repeated in
+The sponsor's definition of a cipher suite, quoted in the task and repeated in
 R-0003 §1. APP-0001 and PLAN-0004 on `origin/main` (`0ea374c`): local file
 wallet, unsigned trust roots, short expiry as revocation, engine is files
 plus reduce/check, no knowledge graph. DEC-002 open in DECISIONS-0001.
 `src/` empty so code does not decide the encoding. The existing
 implementation was not in the repo; it was found at
-`/Users/paul/cb/projects/hpke/cipher_suite.py`.
+`/Users/<sponsor>/cb/projects/hpke/cipher_suite.py`.
 
 ## Question posed
 

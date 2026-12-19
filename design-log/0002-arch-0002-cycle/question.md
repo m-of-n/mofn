@@ -4,7 +4,7 @@ id: DL-0002
 title: "ARCH-0002 — key-relative naming, types, domains of discourse"
 date: "2026-09-22"
 model: "claude-opus-5"
-human: paul-lambert
+human: sponsor
 outcome: "ARCH-0002 v0.3.0 + ADR-0001, PR #25"
 status: complete
 ---

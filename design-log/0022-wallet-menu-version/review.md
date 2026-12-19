@@ -46,7 +46,7 @@ The issue gives the table; the reasons are restated here as the record.
 
 | `gpg`                                                                                   | in mofn                     | why                                                    |
 | --------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------ |
-| `-k`, `-K`, `--fingerprint`                                                             | **added: `key list`**       | Paul asked for key listing                             |
+| `-k`, `-K`, `--fingerprint`                                                             | **added: `key list`**       | the sponsor asked for key listing                      |
 | `--export`                                                                              | **added: `key export`**     | sending your key again after the first time            |
 | `--print-md`                                                                            | **added: `hash`**           | comparing a file by reading its hash aloud             |
 | `--detach-sign`, `-s`, `-u`                                                             | `make --as`                 | a statement is always separate from its file           |

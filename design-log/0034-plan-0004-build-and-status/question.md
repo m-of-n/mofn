@@ -14,7 +14,7 @@ status: open
 
 ## The brief
 
-Paul (sponsor, GitHub `nymble`) asked what the app building plans are — CLI,
+The sponsor (GitHub `nymble`) asked what the app building plans are — CLI,
 GUI, Mac and Linux — and whether a build infrastructure is set up. After being
 pointed at PLAN-0004, he said to add a short "Build and release" section there
 and open a PR. In the same change he asked for a dated "Schedule status, Nov 9,

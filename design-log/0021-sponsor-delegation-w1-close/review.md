@@ -16,7 +16,7 @@ under the delegation.
 ## Authority
 
 - **What the delegation is.** Given by the sponsor on Zoom in October 2026; date
-  not recorded. Paul, Chip and David may each decide any question; the one who
+  not recorded. The sponsor, Chip and David may each decide any question; the one who
   decides is accountable. Relayed by David, 2026-11-03.
 - **What it replaces.** The 2026-10-25 delegation (ARCH-0001 0.1.4, scoped to §7,
   excluding ADR-0002) and the 2026-11-03 extension Chip gave themselves (DL-0020).
