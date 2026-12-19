@@ -10,7 +10,7 @@ status: active
 version: "0.9.1"
 version_policy: "semver; MINOR = decisions added or closed"
 date: "2026-09-22"
-updated: "2026-12-02"
+updated: "2026-12-18"
 decision_makers:
   - role: sponsor
     id: sponsor

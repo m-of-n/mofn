@@ -9,7 +9,7 @@ category: process
 status: draft
 version: "0.5.1"
 date: "2026-09-25"
-updated: "2026-12-02"
+updated: "2026-12-18"
 needs_review: true
 reviewed: false
 canonical_path: project/PLAN-0002-product-spec.md

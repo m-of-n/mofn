@@ -9,7 +9,7 @@ category: process
 status: draft
 version: "0.7.2"
 date: "2026-09-16"
-updated: "2026-12-02"
+updated: "2026-12-18"
 authors:
   - role: planner
     id: conversation-claude-opus-5

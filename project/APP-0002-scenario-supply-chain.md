@@ -10,7 +10,7 @@ status: draft
 version: "0.1.1"
 version_policy: "semver; PATCH = editorial; MINOR = step or case added; MAJOR = a step changes"
 date: "2026-11-09"
-updated: "2026-12-02"
+updated: "2026-12-18"
 decision_makers: []
 reviewers: []
 needs_review: true

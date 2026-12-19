@@ -7,9 +7,9 @@ description: "Task backlog. Each task becomes a GitHub issue; this file is the d
 type: backlog
 category: process
 status: draft
-version: "0.19.4"
+version: "0.19.5"
 date: "2026-09-16"
-updated: "2026-12-02"
+updated: "2026-12-18"
 needs_review: true
 reviewed: false
 canonical_path: project/BACKLOG-0001.md

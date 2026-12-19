@@ -10,7 +10,7 @@ status: draft
 version: "0.3.1"
 version_policy: "semver; MINOR = command or behaviour added"
 date: "2026-09-22"
-updated: "2026-12-02"
+updated: "2026-12-18"
 decision_makers: []
 reviewers: []
 needs_review: true

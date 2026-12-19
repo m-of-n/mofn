@@ -10,7 +10,7 @@ status: draft
 version: "0.1.1"
 version_policy: "semver; MAJOR = a change that breaks a conformance class; MINOR = additive; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-12-02"
+updated: "2026-12-18"
 decision_makers:
   - role: sponsor
     id: sponsor

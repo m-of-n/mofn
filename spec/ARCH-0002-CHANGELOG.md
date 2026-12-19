@@ -7,7 +7,7 @@ parent: ARCH-0002
 status: active
 version: "0.11.1"
 date: "2026-10-15"
-updated: "2026-12-02"
+updated: "2026-12-18"
 canonical_path: spec/ARCH-0002-CHANGELOG.md
 ---
 

@@ -10,7 +10,7 @@ status: draft
 version: "0.2.2"
 version_policy: "semver; MINOR = scenario added; PATCH = editorial"
 date: "2026-10-14"
-updated: "2026-12-02"
+updated: "2026-12-18"
 decision_makers:
   - role: sponsor
     id: sponsor

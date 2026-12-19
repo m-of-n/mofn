@@ -11,7 +11,7 @@ status: draft
 version: "0.4.2"
 version_policy: "semver; PATCH = editorial; MINOR = additive requirements; MAJOR = breaking model change"
 date: "2026-09-15"
-updated: "2026-12-02"
+updated: "2026-12-18"
 authors:
   - role: architect
     id: conversation-brainpool256

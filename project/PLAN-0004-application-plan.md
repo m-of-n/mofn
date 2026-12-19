@@ -9,7 +9,7 @@ category: product
 status: draft
 version: "0.7.1"
 date: "2026-10-02"
-updated: "2026-12-02"
+updated: "2026-12-18"
 needs_review: true
 reviewed: false
 canonical_path: project/PLAN-0004-application-plan.md

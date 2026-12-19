@@ -10,7 +10,7 @@ status: accepted
 version: "1.0.1"
 version_policy: "semver; an accepted ADR changes only by superseding it"
 date: "2026-11-12"
-updated: "2026-12-02"
+updated: "2026-12-18"
 decision_makers:
   - role: student
     id: ndewedo-newbury
