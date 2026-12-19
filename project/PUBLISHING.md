@@ -2,7 +2,7 @@
 
 # Publishing manifest
 
-50 documents published to [https://m-of-n.github.io/mofn](https://m-of-n.github.io/mofn/).
+51 documents published to [https://m-of-n.github.io/mofn](https://m-of-n.github.io/mofn/).
 
 A document is published because it **exists and declares a status** in its
 front matter — not because someone remembered to add it to a nav list. Set
@@ -21,10 +21,10 @@ front matter — not because someone remembered to add it to a nav list. Set
 | [DEC-007 accepted: option 2 — a predicate's meaning comes from a signed, hash-identified definition by the key that defines the type](https://m-of-n.github.io/mofn/architecture/ADR-0007-dec-007-predicate-rendering/) | `ADR-0007` | accepted | 1.0.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ADR-0007-dec-007-predicate-rendering.md) |
 | [SDSI names in KSA: a name target, a naming base kind, and resolution without anchors](https://m-of-n.github.io/mofn/architecture/ADR-0008-sdsi-names/) | `ADR-0008` | accepted | 1.0.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ADR-0008-sdsi-names.md) |
 | [Communities in KSA: a steward enrolls, the member accepts, and a trust or anchor counts k of a community's members](https://m-of-n.github.io/mofn/architecture/ADR-0009-communities/) | `ADR-0009` | accepted | 1.0.0 | 2026-11-29 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ADR-0009-communities.md) |
-| [ARCH-0001 changelog](https://m-of-n.github.io/mofn/architecture/ARCH-0001-CHANGELOG/) | `ARCH-0001-CHANGELOG` | active | 0.4.2 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0001-CHANGELOG.md) |
+| [ARCH-0001 changelog](https://m-of-n.github.io/mofn/architecture/ARCH-0001-CHANGELOG/) | `ARCH-0001-CHANGELOG` | active | 0.4.3 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0001-CHANGELOG.md) |
 | [Proposed ARCH-0001 v0.2.0 — key-relative extension points, predicate rendering, subject identity, citation corrections](https://m-of-n.github.io/mofn/architecture/ARCH-0001-PROPOSAL-v0.2.0/) | `ARCH-0001-PROPOSAL-v0.2.0` | superseded | 0.2.0-proposed.7 | 2026-11-07 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0001-PROPOSAL-v0.2.0.md) |
 | [Proposed ARCH-0001 v0.4.0: groups with a steward, enrollment by consent, group thresholds, and SPEC-0004 §6.4's open questions answered](https://m-of-n.github.io/mofn/architecture/ARCH-0001-PROPOSAL-v0.4.0/) | `ARCH-0001-PROPOSAL-v0.4.0` | superseded | 0.4.0-proposed.3 | 2026-11-29 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0001-PROPOSAL-v0.4.0.md) |
-| [Authorization, local names, and artifact attestation — architecture checkpoint](https://m-of-n.github.io/mofn/architecture/ARCH-0001-authorization-attestation/) | `ARCH-0001` | draft ⚠️ | 0.4.2 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0001-authorization-attestation.md) |
+| [Authorization, local names, and artifact attestation — architecture checkpoint](https://m-of-n.github.io/mofn/architecture/ARCH-0001-authorization-attestation/) | `ARCH-0001` | draft ⚠️ | 0.4.3 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0001-authorization-attestation.md) |
 | [ARCH-0002 changelog](https://m-of-n.github.io/mofn/architecture/ARCH-0002-CHANGELOG/) | `ARCH-0002-CHANGELOG` | active | 0.11.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0002-CHANGELOG.md) |
 | [Key-relative naming, types, and domains of discourse](https://m-of-n.github.io/mofn/architecture/ARCH-0002-key-relative-naming/) | `ARCH-0002` | draft ⚠️ | 0.11.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0002-key-relative-naming.md) |
 | [Wallet, persona, key and definition — the object model above the statement](https://m-of-n.github.io/mofn/architecture/ARCH-0003-wallet-object-model/) | `ARCH-0003` | draft ⚠️ | 0.3.2 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/spec/ARCH-0003-wallet-object-model.md) |
@@ -52,6 +52,7 @@ front matter — not because someone remembered to add it to a nav list. Set
 | [Key-centric Semantic Attestations — Fall 2026 plan](https://m-of-n.github.io/mofn/project/PLAN-0003-semester-plan/) | `PLAN-0003` | draft ⚠️ | 0.1.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0003-semester-plan.md) |
 | [Application plan — local wallet, two domains, verdict first](https://m-of-n.github.io/mofn/project/PLAN-0004-application-plan/) | `PLAN-0004` | draft ⚠️ | 0.7.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0004-application-plan.md) |
 | [Draft pitch — the application and the benefit](https://m-of-n.github.io/mofn/project/PLAN-0005-draft-pitch/) | `PLAN-0005` | draft ⚠️ | 0.1.0 | 2026-10-12 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0005-draft-pitch.md) |
+| [IETF-style rewrite of the KSA specifications — repo plan, mapping, process, licensing and carried issues](https://m-of-n.github.io/mofn/project/PLAN-0006-ietf-rewrite-plan/) | `PLAN-0006` | draft ⚠️ | 0.1.1 | 2026-12-18 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0006-ietf-rewrite-plan.md) |
 | [Test plan — harnesses, how to run them, and measured coverage](https://m-of-n.github.io/mofn/project/PLAN-0007-test-plan/) | `PLAN-0007` | draft ⚠️ | 0.2.0 | 2026-12-17 | [source](https://github.com/m-of-n/mofn/blob/main/project/PLAN-0007-test-plan.md) |
 | [Agents, topics, and the unit of parallel work](https://m-of-n.github.io/mofn/project/PROC-0001-agents-and-topics/) | `PROC-0001` | draft ⚠️ | 0.2.0 | 2026-09-21 | [source](https://github.com/m-of-n/mofn/blob/main/project/PROC-0001-agents-and-topics.md) |
 | [Multi-agent ingestion — fan-out, gates, and what humans actually review](https://m-of-n.github.io/mofn/project/PROC-0002-multi-agent-ingestion/) | `PROC-0002` | draft ⚠️ | 0.3.0 | 2026-10-29 | [source](https://github.com/m-of-n/mofn/blob/main/project/PROC-0002-multi-agent-ingestion.md) |
@@ -75,7 +76,7 @@ front matter — not because someone remembered to add it to a nav list. Set
 
 ## Status
 
-⚠️ **36 of 50 published documents are draft or proposed.**
+⚠️ **37 of 51 published documents are draft or proposed.**
 They are public and marked as such. Nothing here is accepted; an open
 `DEC-*` is not settled because it appears on a website.
 

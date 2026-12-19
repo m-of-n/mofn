@@ -103,3 +103,9 @@ cd ../.. && demo/slice.sh                         # the demo
 Code is licensed under [Apache-2.0](LICENSE); specifications and documentation
 under [CC-BY-4.0](LICENSE-docs). `library/` is a separate repository with its
 own terms.
+
+Reuse and attribution: when you reuse or adapt the specifications or other
+documents, keep any attribution notices, link to the licence, and indicate
+whether you changed the material (CC-BY-4.0 section 3(a)). Ownership of earlier
+commits and the copyright holder are still being confirmed; see
+[PLAN-0006](project/PLAN-0006-ietf-rewrite-plan.md) section 5.

@@ -8,7 +8,7 @@ description: "Canonical working architecture for a native model that is not X.50
 type: architecture
 category: security
 status: draft
-version: "0.4.2"
+version: "0.4.3"
 version_policy: "semver; PATCH = editorial; MINOR = additive requirements; MAJOR = breaking model change"
 date: "2026-09-15"
 updated: "2026-12-18"
@@ -606,7 +606,7 @@ amend or withdraw no requirement.
      here**.
    - **Entitlement is out of band.** Neither route carries, in its signed
      bytes, anything a verifier could reduce to *"this signer may say this"*
-     (VC-JOSE-COSE §3.1.3, §5.4). An imported VC is evidence under R-I-02,
+     (VC-JOSE-COSE §3.3.3, §5.4). An imported VC is evidence under R-I-02,
      not a delegation.
    - R-I-06's export of a subset of `AuthzCert` names no route. This note
      records only that the enveloping route is the one consistent with
